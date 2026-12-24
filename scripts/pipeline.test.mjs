@@ -18,7 +18,7 @@ const releasePR = {
 const mergedPR = { ...releasePR, state: 'closed', merged_at: 'today', merge_commit_sha: 'released' }
 
 function fixture({ sha = 'checked', rc = 'checked', merged = versionPR, open, current = releasePR,
-  tree = 'same', checks = ['success'], promotion = mergedPR } = {}) {
+  tree = 'same', checks = ['success'], promotion = mergedPR, runs = [] } = {}) {
   const writes = []
   function api(path, method, body) {
     if (method) writes.push([path, method, body])
@@ -47,11 +47,12 @@ function fixture({ sha = 'checked', rc = 'checked', merged = versionPR, open, cu
         { ...run, id: 54, head_repository: { full_name: 'fork/ui' } }, run,
       ] }
     }
+    if (path === 'actions/runs?per_page=100&head_sha=' + sha) return { workflow_runs: runs }
     if (path === 'actions/runs/55/approve' || path.endsWith('/dispatches')) return
     if (path === 'pulls/12/merge') return { merged: true, sha: 'released' }
     assert.fail('Unexpected request ' + path)
   }
-  return { flow: pipeline({ repo, sha, api, sleep: async () => {} }), writes }
+  return { flow: pipeline({ repo, sha, runId: '70', api, sleep: async () => {} }), writes }
 }
 
 test('only ordinary changes at the tip of rc need another version PR', async () => {
@@ -94,6 +95,22 @@ test('green promotion merges the checked SHA and dispatches its exact merge comm
   assert.equal(writes[0][2].head, 'rc')
   assert.deepEqual(writes[2][2], { sha: 'checked', merge_method: 'merge' })
   assert.deepEqual(writes[3][2], { ref: 'main', inputs: { expected_sha: 'released' } })
+})
+
+test('promotion ignores only its own pending check', async () => {
+  const current = { ...releasePR, mergeable_state: 'unstable' }
+  const own = { id: 70, status: 'in_progress', conclusion: null }
+  const passed = { id: 71, status: 'completed', conclusion: 'success' }
+  const { flow, writes } = fixture({ open: releasePR, current, runs: [own, passed] })
+  await flow.promote(() => version)
+  assert.deepEqual(writes.map(([path]) => path), ['pulls/12/merge', 'actions/workflows/release.yml/dispatches'])
+  for (const runs of [
+    [], [passed], [own, { ...passed, conclusion: 'failure' }], [own, { ...passed, status: 'in_progress', conclusion: null }],
+  ]) {
+    const blocked = fixture({ open: releasePR, current, runs })
+    await assert.rejects(blocked.flow.promote(() => version))
+    assert.deepEqual(blocked.writes, [])
+  }
 })
 
 test('an existing release PR cannot merge a changed branch, conflicts or a failing check', async () => {
