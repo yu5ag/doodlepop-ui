@@ -13,7 +13,7 @@ const options: Record<string, Option[]> = {
   labelVisibility: ['auto','always','selected','hidden'], side: ['top','right','bottom','left'],
   visibleCount: [3,5,7], delay:[0,200,500], value: [0,40,72,100,null],
 }
-const flags = ['disabled','readOnly','indeterminate','hideLabel','hideValue','multiple','keepMounted','required']
+const flags = ['disabled','readOnly','indeterminate','hideLabel','hideValue','multiple','keepMounted','required','extended','selected','chevron']
 
 function codeFor(example:string, changes:Record<string,Option>) {
   let result = example
@@ -24,6 +24,10 @@ function codeFor(example:string, changes:Record<string,Option>) {
     else result = result.replace(/^<\w+/, tag=>tag+' '+attribute)
   }
   return result
+}
+
+export function codeSample(entry:Entry, usage = entry.usage, example = entry.example) {
+  return [usage, entry.setup, example].filter(Boolean).join('\n\n')
 }
 
 export function Customize({entry, snippet}:{entry:Entry; snippet:(text:string)=>ReactElement}) {
@@ -55,6 +59,7 @@ export function Customize({entry, snippet}:{entry:Entry; snippet:(text:string)=>
         let choices = values
         if (entry.slug==='avatar' && key==='size') choices=[40,56,80,112]
         if (entry.slug==='drawer' && key==='side') choices=['left','right','bottom']
+        if (entry.slug==='toast' && key==='side') choices=['top','bottom']
         return <div className="choice-row" key={key} role="group" aria-label={key}>
           <code>{key}</code>
           <div>{choices.map(option=>{
@@ -74,7 +79,7 @@ export function Customize({entry, snippet}:{entry:Entry; snippet:(text:string)=>
         <Button size="sm" tone="paper" onClick={()=>{setChanges({});reset(n=>n+1)}}><RotateCcw size={15}/>Reset</Button>
       </div>
     </div>
-    {snippet(entry.usage+'\n\n'+example)}
+    {snippet(codeSample(entry,entry.usage,example))}
   </div>
 }
 

@@ -9,7 +9,7 @@ import catalog from '../packages/mcp/catalog.json'
 import { Flower, Parade } from './art'
 import { demos } from './demos'
 import { Examples } from './examples'
-import { Customize, Properties } from './customize'
+import { codeSample, Customize, Properties } from './customize'
 
 declare const __PUBLIC__: boolean
 
@@ -98,7 +98,7 @@ function Code({entry}:{entry:typeof catalog[number]}) {
       {value:'live',label:'Playground',content:<Customize entry={entry} snippet={text=><Snippet text={text}/>}/>},
       {value:'props',label:'Props',content:<Properties entry={entry}/>},
       {value:'react',label:'React',content:<div className="instructions">
-        <Snippet text={entry.usage+'\n\n'+entry.example}/>
+        <Snippet text={codeSample(entry)}/>
         {entry.controlled && <><h3>Controlled</h3>
           <Snippet text={"import { useState } from 'react'\n"+entry.usage+'\n\n'+entry.controlled}/></>}
       </div>},
@@ -106,7 +106,7 @@ function Code({entry}:{entry:typeof catalog[number]}) {
       {value:'registry',label:'shadcn',content:<div className="instructions">
         {!__PUBLIC__ && <p>Start the local registry with pnpm preview.</p>}
         <Snippet text={'pnpm dlx shadcn@4 add '+entry.registryUrl}/>
-        <Snippet text={"import { "+name+" } from '@/components/ui/"+entry.slug+"'\nimport '@/styles/doodlepop-ui.css'\n\n"+entry.example}/>
+        <Snippet text={codeSample(entry,"import { "+entry.exports.join(', ')+" } from '@/components/ui/"+entry.slug+"'\nimport '@/styles/doodlepop-ui.css'")}/>
       </div>}
     ]} />
   </Dialog>

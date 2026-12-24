@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong>27 components · 8 colors · 6 examples</strong><br>
+  <strong>34 components · 8 colors · 6 examples</strong><br>
   <a href="https://yu5ag.github.io/doodlepop-ui/">Live playground</a> · <a href="#use-the-react-package">React 19</a> · Base UI · <a href="#copy-source-with-shadcn">shadcn</a> · <a href="#look-up-components-with-mcp">MCP</a> · <a href="LICENSE">MIT</a>
 </p>
 
@@ -65,10 +65,10 @@ Browse the [component source](packages/react/src) or the [gallery examples](play
 | Category | Components |
 | --- | --- |
 | Navigation | BottomNav, SideMenu, Drawer, DropdownMenu, Pagination |
-| Actions | Button, Toggle |
-| Inputs | Switch, Slider, Checkbox, TextField, NumberField, Select, RadioGroup, SearchField, PasswordField |
-| Display | Avatar, Badge, Card, StatCard |
-| Feedback | Progress, Dialog, Tooltip, Alert, EmptyState |
+| Actions | Button, IconButton, Fab, Toggle |
+| Inputs | Switch, Slider, Checkbox, TextField, TextArea, NumberField, DateField, Select, RadioGroup, SegmentedControl, SearchField, PasswordField |
+| Display | Avatar, Badge, Card, ListRow, StatCard |
+| Feedback | Progress, Dialog, Tooltip, Alert, ToastProvider, EmptyState |
 | Layout | Tabs, Accordion |
 
 ## Use the React package
@@ -153,12 +153,14 @@ Every component accepts `className`, `style`, `id`, `ref` and native attributes 
 
 | Component | Default target | Additional controls |
 | --- | --- | --- |
-| TextField, PasswordField, SearchField | Wrapper for className, input for style, ref and id | rootProps, inputProps |
+| TextField, TextArea, DateField, PasswordField, SearchField | Wrapper for className, input for style, ref and id | rootProps, inputProps |
 | Switch, Checkbox | Interactive control, with id on the form input | rootProps for the label, inputRef for the form input |
 | NumberField | Root, with id on the input | inputProps.ref for the editable field, inputRef for the form input |
 | Select | Trigger | triggerProps, popupProps, portalContainer |
 | Dialog, Drawer | Popup | popupProps, backdropProps, portalContainer, initialFocus, finalFocus |
 | Tooltip, DropdownMenu | Popup | popupProps, portalContainer |
+| ToastProvider | Viewport | portalContainer, side, align |
+| ListRow | The link, button or div it renders | leading, trailing |
 | Tabs | Root | listProps, tabProps, panelProps |
 | Accordion | Root | triggerProps, panelProps |
 | Slider, Progress | Root | indicatorProps, formatValue, hideValue. Slider also supports thumbProps. |
@@ -188,6 +190,47 @@ export function Settings() {
 - **Tabs** accepts `string | null` for value, defaultValue and the argument to onValueChange. Handle null when every tab is disabled or the list is empty. Uncontrolled tabs can return to the first enabled tab when items reappear. An explicit null keeps the selection empty.
 - **Uncontrolled navigation** follows the first enabled item if the current item disappears. For links, use your router to supply the current value. **Pagination** clamps an uncontrolled page when the count drops and keeps that page when the count grows again.
 - **shadcn** helpers now use a `doodlepop-` prefix. Review local edits before updating the copied components and their stylesheet together.
+
+### Toasts
+
+Wrap the app in one ToastProvider and call `useToast` from any component inside it. `add` returns an id. Pass that id to `update` or `close`, or reuse it with `add` to refresh the same toast.
+
+```tsx
+import { Button, ToastProvider, useToast } from '@doodlepop-ui/react'
+
+function DeleteButton({ onDelete, onUndo }: { onDelete: () => void; onUndo: () => void }) {
+  const toast = useToast()
+  return <Button tone="pink" onClick={() => {
+    onDelete()
+    toast.add({ title: 'Sketch deleted', tone: 'pink', action: { label: 'Undo', onClick: onUndo } })
+  }}>Delete</Button>
+}
+
+export function App() {
+  return (
+    <ToastProvider side="bottom" align="center">
+      <DeleteButton onDelete={() => console.log('Deleted')} onUndo={() => console.log('Restored')} />
+    </ToastProvider>
+  )
+}
+```
+
+Toasts close after five seconds and pause while someone hovers over or focuses the stack. Set `timeout: 0` to keep one open and `priority: 'high'` for urgent messages. Press <kbd>F6</kbd> to move focus to the stack and back.
+
+### List rows
+
+ListRow renders a link when it has `href`, a button when it has `onClick` and a plain row otherwise. Use it as a Dialog or Drawer trigger, or place controls in `trailing` when the row itself is not clickable. Rows next to each other get a divider, including rows inside `li` elements.
+
+```tsx
+import { Card, ListRow, Switch } from '@doodlepop-ui/react'
+
+export function Notifications() {
+  return <Card style={{ padding: 0, overflow: 'hidden' }}>
+    <ListRow title="Weekly digest" description="Every Monday" trailing={<Switch label="Weekly digest" hideLabel />} />
+    <ListRow title="Delivery history" href="/history" chevron />
+  </Card>
+}
+```
 
 ### Responsive navigation
 

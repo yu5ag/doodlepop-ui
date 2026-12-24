@@ -61,7 +61,7 @@ for (const [name,ext] of helpers) {
   })
 }
 
-for (const [slug, { description, example, target, defaults, controlled }] of Object.entries(descriptions)) {
+for (const [slug, { description, setup, example, target, defaults, controlled }] of Object.entries(descriptions)) {
   assert(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(slug) && !['index', 'registry', 'styles'].includes(slug), slug)
   const source = read('src/' + slug + '.tsx')
   assert(/^(['"])use client\1/.test(source), slug + ': missing client directive')
@@ -75,7 +75,7 @@ for (const [slug, { description, example, target, defaults, controlled }] of Obj
     files: [{ path: 'registry/' + slug + '.tsx', type: 'registry:ui', content: copy.source }],
   })
   catalog.push({
-    slug, description, example, exports: names, registryUrl: registryUrl(slug),
+    slug, description, setup: setup ?? '', example, exports: names, registryUrl: registryUrl(slug),
     usage: `import { ${names.join(', ')} } from '${react.name}'\nimport '${react.name}/styles.css'`,
     target, controlled: controlled ?? '', ...describe(slug, names[0], defaults),
   })
@@ -86,11 +86,12 @@ mkdirSync('dist/site/r', { recursive: true })
 mkdirSync('dist/site/llms', { recursive: true })
 const imports = catalog.flatMap(entry=>entry.exports).join(', ')
 const previews = catalog.map(({slug,example})=>JSON.stringify(slug) + ': (' + example + ')')
+const setups = catalog.filter(entry=>entry.setup).map(entry=>entry.setup)
 const samples = catalog.filter(entry=>entry.controlled).map(entry=>entry.controlled.replace('function Example(', 'function ' + entry.exports[0] + 'Example('))
 writeFileSync('dist/previews.tsx', [
   "import { useState } from 'react'",
   "import { " + imports + " } from '@doodlepop-ui/react'",
-  'export const previews = {', previews.join(',\n'), '}', ...samples,
+  ...setups, 'export const previews = {', previews.join(',\n'), '}', ...samples,
 ].join('\n'))
 writeFileSync('dist/site/LICENSE.txt', license)
 writeFileSync('packages/react/dist/styles.css', css)
@@ -110,7 +111,7 @@ for (const entry of catalog) {
   const title = entry.exports.join(', ')
   links.push(`- [${title}](${homepage}/llms/${entry.slug}.md): ${entry.description}`)
   const props = entry.props.map(p=>'- `' + p.name + '` ' + (p.required ? '(required) ' : '') + '`' + p.type + '`' + (p.default ? ' — default `' + p.default + '`' : ''))
-  const page = ['# ' + title, entry.description, '```tsx', entry.usage, '', entry.example, '```',
+  const page = ['# ' + title, entry.description, '```tsx', entry.usage, '', ...(entry.setup ? [entry.setup, ''] : []), entry.example, '```',
     '## Props', entry.target, ...props, ...(entry.controlled ? ['## Controlled', '```tsx', "import { useState } from 'react'", entry.usage, entry.controlled, '```'] : []),
     '## Types', '```ts', entry.types, '```', entry.registryUrl, '']
   writeFileSync('dist/site/llms/' + entry.slug + '.md', page.join('\n'))
