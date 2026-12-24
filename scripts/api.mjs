@@ -14,6 +14,7 @@ export function describe(slug, name, defaults = {}) {
   const alias = file.statements.find(n=>ts.isTypeAliasDeclaration(n) && n.name.text === name + 'Props')
   const component = file.statements.find(n=>ts.isFunctionDeclaration(n) && n.name.text === name)
   assert(alias && component, 'Missing public declaration for ' + slug)
+  const hooks = file.statements.filter(n=>ts.isFunctionDeclaration(n) && n !== component)
   const react = new Set(['JSX'])
   const declarations = new Map()
   function visit(node) {
@@ -30,17 +31,17 @@ export function describe(slug, name, defaults = {}) {
     }
     ts.forEachChild(node,visit)
   }
-  visit(alias.type)
+  for (const node of [alias.type, ...hooks]) visit(node)
   const types = [
     react.size && "import type { " + [...react].sort().join(', ') + " } from 'react';",
-    ...declarations.values(), alias.getText(), component.getText(),
+    ...declarations.values(), alias.getText(), component.getText(), ...hooks.map(hook=>hook.getText()),
   ].filter(Boolean).join('\n')
 
   const path = 'packages/react/src/' + slug + '.tsx'
   const root = ts.createSourceFile(path,readFileSync(path,'utf8'),ts.ScriptTarget.Latest)
   const fn = root.statements.find(n=>ts.isFunctionDeclaration(n) && n.name.text===name)
   const values = { ...defaults }
-  for (const binding of fn.parameters[0].name.elements) {
+  for (const binding of fn.parameters[0].name.elements ?? []) {
     if (binding.initializer && binding.name.text !== 'className') {
       values[binding.name.text] = binding.initializer.getText(root)
     }

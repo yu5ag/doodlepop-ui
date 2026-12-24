@@ -199,5 +199,57 @@
     "description": "An empty view with room for an illustration and a next action.",
     "example": "<EmptyState title=\"All caught up\" description=\"No unread messages.\" />",
     "target": "Native attributes and ref reach the wrapper. Use action for a button or link."
+  },
+  "toast": {
+    "description": "Brief messages that stack at the edge of the screen and dismiss themselves. Wrap your app once and call useToast anywhere inside.",
+    "setup": "function SaveButton() {\n  const toast = useToast()\n  return <button type=\"button\" onClick={() => toast.add({ title: 'Sketch saved!' })}>Save</button>\n}",
+    "example": "<ToastProvider>\n  <SaveButton />\n</ToastProvider>",
+    "target": "Native attributes and ref reach the viewport, a landmark that F6 focuses. useToast returns add, update and close. add returns an id and reuses the toast when you pass an existing one. close without an id clears the stack. An action closes its toast after onClick. Set timeout to 0 to keep a toast open and priority to high for urgent messages. Use portalContainer for a scoped theme."
+  },
+  "segmented-control": {
+    "description": "Switch between a few views or modes with a sliding highlight.",
+    "example": "<SegmentedControl label=\"View\" items={[\n  { value: 'list', label: 'List' },\n  { value: 'board', label: 'Board' },\n  { value: 'calendar', label: 'Calendar' },\n]} />",
+    "target": "Native attributes and ref reach the group. Segments share the width equally, so set style.width to stretch them. hideLabels shows icons only and keeps each label as the accessible name. Uncontrolled selection follows the first enabled item if the active one disappears. Use Tabs to connect panels and RadioGroup for form values.",
+    "defaults": {
+      "defaultValue": "first enabled"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState('list')\n  return <SegmentedControl value={value} onValueChange={setValue} label=\"View\" items={[\n    { value: 'list', label: 'List' },\n    { value: 'board', label: 'Board' },\n  ]} />\n}"
+  },
+  "list-row": {
+    "description": "One line of a list with a title, a description and slots on both sides.",
+    "example": "<ListRow title=\"Weekly digest\" description=\"Every Monday\" trailing=\"On\" />",
+    "target": "Native attributes and ref reach the row. It renders a link with href, a button with onClick and a div otherwise. Put controls such as a Switch in trailing only when the row itself is not clickable. selected sets aria-current and paints the row with tone. Neighboring rows, including rows inside li elements, get a divider.",
+    "controlled": "function Example() {\n  const [selected, setSelected] = useState('daisy')\n  return <>\n    <ListRow title=\"Sunny Daisy\" selected={selected === 'daisy'} onClick={() => setSelected('daisy')} />\n    <ListRow title=\"Planet Pop\" selected={selected === 'planet'} onClick={() => setSelected('planet')} />\n  </>\n}"
+  },
+  "date-field": {
+    "description": "A labeled date input that opens the browser's own calendar.",
+    "example": "<DateField label=\"Due date\" defaultValue=\"2027-01-15\" />",
+    "target": "className and rootProps style the wrapper. style, ref, inputProps and input events reach the input. Use rootProps.style for layout. value, min and max are YYYY-MM-DD strings and an empty string means no date. The browser formats the visible date for the reader's locale.",
+    "controlled": "function Example() {\n  const [value, setValue] = useState('')\n  return <DateField value={value} onValueChange={setValue} label=\"Due date\" min=\"2027-01-01\" />\n}"
+  },
+  "text-area": {
+    "description": "A labeled input for several lines of text with an optional error message.",
+    "example": "<TextArea label=\"Note\" placeholder=\"Write a little note\" />",
+    "target": "className and rootProps style the wrapper. style, ref, inputProps and textarea events reach the textarea. Use rootProps.style for layout. Readers can drag the corner to change the height. Set style.resize to none to keep it fixed.",
+    "controlled": "function Example() {\n  const [value, setValue] = useState('')\n  return <TextArea value={value} onValueChange={setValue} label=\"Note\" placeholder=\"Write a little note\" />\n}"
+  },
+  "icon-button": {
+    "description": "A round button for a single icon. Its label is read aloud instead of shown.",
+    "example": "<IconButton label=\"Add sticker\">+</IconButton>",
+    "target": "Native button attributes and ref. label is the accessible name. Pair it with Tooltip to show the name on hover.",
+    "defaults": {
+      "tone": "lemon",
+      "size": "md",
+      "type": "button"
+    }
+  },
+  "fab": {
+    "description": "A floating action button for the main action on a screen.",
+    "example": "<Fab label=\"New sketch\">+</Fab>",
+    "target": "Native button attributes and ref. fixed pins it to the bottom corner of the viewport, clear of the safe area and below overlays. Use style.insetBlockEnd to raise it above a BottomNav. extended shows the label beside the icon.",
+    "defaults": {
+      "size": "md",
+      "type": "button"
+    }
   }
 }

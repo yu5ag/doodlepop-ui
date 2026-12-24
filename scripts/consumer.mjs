@@ -83,7 +83,7 @@ try {
   await run(copy,'node_modules/.bin/tsc',[])
   await add(...catalog.map(c=>'@doodlepop-ui/'+c.slug),'-y','--overwrite')
   assert.equal(readdirSync(join(copy,'components/ui')).length,catalog.length)
-  const imports=catalog.map(c=>"import { "+c.exports[0]+" } from './components/ui/"+c.slug+"'").join('\n')
+  const imports=catalog.map(c=>"import { "+c.exports.join(', ')+" } from './components/ui/"+c.slug+"'").join('\n')
   await check(copy,s=>s.replace(/import \{[^}]+\} from '@doodlepop-ui\/react'/,imports)
     .replace('@doodlepop-ui/react/styles.css','./styles/doodlepop-ui.css'))
   console.log('shadcn CLI passed (isolated navigation, all components, strict types and browser)')
