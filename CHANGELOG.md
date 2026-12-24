@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.0
+
+Package notes for [react](packages/react/CHANGELOG.md#030) and [mcp](packages/mcp/CHANGELOG.md#030).
+
 ## 0.2.0
 
 Package notes for [react](packages/react/CHANGELOG.md#020) and [mcp](packages/mcp/CHANGELOG.md#020).
