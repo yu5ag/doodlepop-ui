@@ -2,7 +2,7 @@
   "button": {
     "description": "An action with a tactile press and a solid ink shadow.",
     "example": "<Button tone=\"lemon\" shape=\"pill\">Click me!</Button>",
-    "target": "Native button attributes and ref. Use type=\"submit\" to submit a form.",
+    "target": "Native button attributes and ref. Use type=\"submit\" to submit a form. loading shows a spinner, keeps the width and the focus, and ignores presses.",
     "defaults": {
       "type": "button"
     }
@@ -59,7 +59,7 @@
   "number-field": {
     "description": "An editable count with increment and decrement buttons.",
     "example": "<NumberField label=\"Copies\" min={1} defaultValue={2} />",
-    "target": "Native attributes and ref target the root. The editable input receives id and inputProps.ref. Use inputRef for the form input. Translate both stepper labels independently.",
+    "target": "Native attributes and ref target the root. The editable input receives id and inputProps.ref. Use inputRef for the form input. Set hideLabel to false to show the label. Pass error for a message, with an empty string while there is none. Translate both stepper labels independently.",
     "defaults": {
       "step": "1",
       "incrementLabel": "Increase + label",
@@ -69,8 +69,8 @@
   },
   "select": {
     "description": "Choose one option from a popup list.",
-    "example": "<Select label=\"Flavor\" defaultValue=\"peach\" items={[\n  { label: \"Peach\", value: \"peach\" },\n  { label: \"Mint\", value: \"mint\" },\n]} />",
-    "target": "Native button attributes, triggerProps and ref reach the trigger. popupProps targets the list container. Use portalContainer for a scoped theme.",
+    "example": "<Select label=\"Flavor\" hideLabel={false} defaultValue=\"peach\" items={[\n  { label: \"Peach\", value: \"peach\", tone: \"peach\" },\n  { label: \"Mint\", value: \"mint\", tone: \"mint\" },\n]} />",
+    "target": "Native button attributes, triggerProps and ref reach the trigger. popupProps targets the list container. Set hideLabel to false to show the label. Pass error for a message, with an empty string while there is none. rootProps styles the wrapper that holds the label and the error. icon sits before the value, and an item can bring its own icon and tone. Use portalContainer for a scoped theme.",
     "controlled": "function Example() {\n  const [value, setValue] = useState<string | null>('peach')\n  return <Select value={value} onValueChange={setValue} label=\"Flavor\" items={[\n    { label: \"Peach\", value: \"peach\" },\n    { label: \"Mint\", value: \"mint\" },\n  ]} />\n}"
   },
   "toggle": {
@@ -100,7 +100,7 @@
   "dialog": {
     "description": "A modal that manages focus and closes with Escape.",
     "example": "<Dialog title=\"A little note\" trigger={<button type=\"button\">Open</button>}>\n  Your sketch is ready.\n</Dialog>",
-    "target": "Native props and ref reach the popup. popupProps merge with these, backdropProps target the shade. Use portalContainer for a scoped theme and initialFocus to pick the first control.",
+    "target": "Native props and ref reach the popup. popupProps merge with these, backdropProps target the shade. Use portalContainer for a scoped theme and initialFocus to pick the first control, as a ref or a function. tone paints the heading and tints the surface.",
     "controlled": "function Example() {\n  const [open, setOpen] = useState(false)\n  return <Dialog open={open} onOpenChange={setOpen} title=\"A little note\" trigger={<button type=\"button\">Open</button>}>\n    Your sketch is ready.\n  </Dialog>\n}"
   },
   "tabs": {
@@ -140,7 +140,7 @@
   "bottom-nav": {
     "description": "A compact navigation bar with icons, badges and a highlighted destination. Place it at the bottom of your layout.",
     "example": "<BottomNav label=\"Mobile\" items={[\n  { value: 'home', label: 'Home' },\n  { value: 'inbox', label: 'Inbox', badge: 3 },\n  { value: 'me', label: 'Profile' },\n]} />",
-    "target": "Native props and ref reach nav. Share value across menus. Uncontrolled selection follows the first enabled item if the active entry disappears. Pass value from your router when using links. In auto mode only the active icon shows its label. Text-only items always keep their label.",
+    "target": "Native props and ref reach nav. Share value across menus. Uncontrolled selection follows the first enabled item if the active entry disappears. Pass value from your router when using links. In auto mode only the active icon shows its label, and a long one is cut short instead of wrapping. Text-only items always keep their label.",
     "defaults": {
       "labelVisibility": "auto",
       "defaultValue": "first enabled"
@@ -150,7 +150,7 @@
   "side-menu": {
     "description": "A vertical menu for routes or views. Share items and a controlled value with BottomNav.",
     "example": "<SideMenu label=\"Studio\" defaultValue=\"orders\" items={[\n  { value: 'home', label: 'Home' },\n  { value: 'orders', label: 'Orders', badge: 4 },\n  { value: 'reports', label: 'Reports', disabled: true },\n]} />",
-    "target": "Native props and ref reach nav. Share value across menus. Uncontrolled selection follows the first enabled item if the active entry disappears. Pass value from your router when using links. Auto mode keeps all labels visible.",
+    "target": "Native props and ref reach nav. Share value across menus. Uncontrolled selection follows the first enabled item if the active entry disappears. Pass value from your router when using links. Auto mode keeps all labels visible. fit hides them while the menu is narrower than about 140 pixels, so the width you give it decides. A hidden label appears as a tooltip on hover or focus.",
     "defaults": {
       "labelVisibility": "auto",
       "defaultValue": "first enabled"
@@ -160,7 +160,7 @@
   "drawer": {
     "description": "A modal sheet that opens from the left, right or bottom and restores focus on close.",
     "example": "<Drawer title=\"Basket\" trigger={<button type=\"button\">View basket</button>}>\n  Your basket is empty.\n</Drawer>",
-    "target": "Native props and ref reach the popup. popupProps merge with these, backdropProps target the shade. Use portalContainer for a scoped theme and initialFocus to pick the first control. Use style.width for side drawers and style.maxHeight for bottom sheets.",
+    "target": "Native props and ref reach the popup. popupProps merge with these, backdropProps target the shade. Use portalContainer for a scoped theme and initialFocus to pick the first control, as a ref or a function. tone paints the heading and tints the surface. Use style.width for side drawers and style.maxHeight for bottom sheets.",
     "controlled": "function Example() {\n  const [open, setOpen] = useState(false)\n  return <Drawer open={open} onOpenChange={setOpen} title=\"Basket\" trigger={<button type=\"button\">View basket</button>}>\n    Your basket is empty.\n  </Drawer>\n}"
   },
   "dropdown-menu": {
@@ -218,13 +218,13 @@
   "list-row": {
     "description": "One line of a list with a title, a description and slots on both sides.",
     "example": "<ListRow title=\"Weekly digest\" description=\"Every Monday\" trailing=\"On\" />",
-    "target": "Native attributes and ref reach the row. It renders a link with href, a button with onClick and a div otherwise. Put controls such as a Switch in trailing only when the row itself is not clickable. selected sets aria-current and paints the row with tone. Neighboring rows, including rows inside li elements, get a divider.",
+    "target": "Native attributes and ref reach the row. It renders a link with href, a button with onClick and a div otherwise. Put controls such as a Switch in trailing only when the row itself is not clickable. selected sets aria-current and paints the row with tone. Set align to start for tall rows. Neighboring rows, including rows inside li elements, get a divider. Set --dp-divider to recolor it.",
     "controlled": "function Example() {\n  const [selected, setSelected] = useState('daisy')\n  return <>\n    <ListRow title=\"Sunny Daisy\" selected={selected === 'daisy'} onClick={() => setSelected('daisy')} />\n    <ListRow title=\"Planet Pop\" selected={selected === 'planet'} onClick={() => setSelected('planet')} />\n  </>\n}"
   },
   "date-field": {
     "description": "A labeled date input that opens the browser's own calendar.",
     "example": "<DateField label=\"Due date\" defaultValue=\"2027-01-15\" />",
-    "target": "className and rootProps style the wrapper. style, ref, inputProps and input events reach the input. Use rootProps.style for layout. value, min and max are YYYY-MM-DD strings and an empty string means no date. The browser formats the visible date for the reader's locale.",
+    "target": "className and rootProps style the wrapper. style, ref, inputProps and input events reach the input. Use rootProps.style for layout. value, min and max are YYYY-MM-DD strings and an empty string means no date. The browser formats the visible date for the reader's locale. icon sits before the date.",
     "controlled": "function Example() {\n  const [value, setValue] = useState('')\n  return <DateField value={value} onValueChange={setValue} label=\"Due date\" min=\"2027-01-01\" />\n}"
   },
   "text-area": {
@@ -236,7 +236,7 @@
   "icon-button": {
     "description": "A round button for a single icon. Its label is read aloud instead of shown.",
     "example": "<IconButton label=\"Add sticker\">+</IconButton>",
-    "target": "Native button attributes and ref. label is the accessible name. Pair it with Tooltip to show the name on hover.",
+    "target": "Native button attributes and ref. label is the accessible name. Pair it with Tooltip to show the name on hover. variant=\"ghost\" drops the border and shadow until you hover.",
     "defaults": {
       "tone": "lemon",
       "size": "md",
@@ -246,10 +246,56 @@
   "fab": {
     "description": "A floating action button for the main action on a screen.",
     "example": "<Fab label=\"New sketch\">+</Fab>",
-    "target": "Native button attributes and ref. fixed pins it to the bottom corner of the viewport, clear of the safe area and below overlays. Use style.insetBlockEnd to raise it above a BottomNav. extended shows the label beside the icon.",
+    "target": "Native button attributes and ref. fixed pins it to the bottom corner of the viewport, clear of the safe area and below overlays. Set --dp-fab-bottom and --dp-fab-side on any ancestor to move it, for example above a BottomNav. extended shows the label beside the icon. Pass sm, md or lg to show it from a viewport width of 640, 768 or 1024 pixels.",
     "defaults": {
       "size": "md",
       "type": "button"
     }
+  },
+  "spinner": {
+    "description": "A turning doodle for work that has no known length.",
+    "example": "<Spinner label=\"Loading sketches\" />",
+    "target": "Native span attributes and ref. label is announced as a status. Pass an empty string for decoration beside text that already says so."
+  },
+  "skeleton": {
+    "description": "A placeholder in the shape of the content on its way.",
+    "example": "<Skeleton lines={3} />",
+    "target": "Native attributes and ref reach the outer span. lines applies to text. width and height take pixels or any CSS length. It is hidden from assistive technology, so set aria-busy on the region that is loading."
+  },
+  "stepper": {
+    "description": "Step back and forward through months, weeks or any other sequence.",
+    "example": "<Stepper label=\"Month\" onPrevious={() => {}} onNext={() => {}}>January 2027</Stepper>",
+    "target": "Native attributes and ref reach the group. Leave out onPrevious or onNext at the end of the range to disable that arrow. A new value is announced politely. valueProps targets the text between the arrows.",
+    "controlled": "function Example() {\n  const [month, setMonth] = useState(0)\n  const names = ['January', 'February', 'March']\n  return <Stepper label=\"Month\" previousLabel=\"Previous month\" nextLabel=\"Next month\"\n    onPrevious={month > 0 ? () => setMonth(month - 1) : undefined}\n    onNext={month < 2 ? () => setMonth(month + 1) : undefined}>{names[month]}</Stepper>\n}"
+  },
+  "table": {
+    "description": "Rows and columns with an optional total row and aligned figures.",
+    "example": "<Table label=\"Sticker sales\" rowKey={row => row.name} rows={[\n  { name: 'Daisy', sold: 128 },\n  { name: 'Planet', sold: 64 },\n]} columns={[\n  { key: 'name', header: 'Sticker', cell: row => row.name, footer: 'Total' },\n  { key: 'sold', header: 'Sold', align: 'end', cell: row => row.sold, footer: 192 },\n]} />",
+    "target": "Native attributes and ref reach the table. rootProps styles the frame, which scrolls sideways when the columns do not fit. The first column labels its row. Columns aligned to the end use figures of equal width. tone paints the header row."
+  },
+  "sortable-list": {
+    "description": "A list to put in order by dragging a handle or with the arrow keys.",
+    "example": "<SortableList label=\"Chores\" items={[\n  { value: 'draw', label: 'Draw' },\n  { value: 'color', label: 'Color' },\n  { value: 'cut', label: 'Cut out' },\n]} />",
+    "target": "Native attributes and ref reach the wrapper. value and onValueChange hold every item value in order. An item missing from value goes last. On a handle, use the arrow keys, Home and End to move an item. Escape cancels a drag. Translate handleLabel and positionLabel.",
+    "defaults": {
+      "defaultValue": "the order of items"
+    },
+    "controlled": "function Example() {\n  const [order, setOrder] = useState(['draw', 'color'])\n  return <SortableList value={order} onValueChange={setOrder} label=\"Chores\" items={[\n    { value: 'draw', label: 'Draw' },\n    { value: 'color', label: 'Color' },\n  ]} />\n}"
+  },
+  "keypad": {
+    "description": "Large number keys for entering an amount on a touch screen.",
+    "example": "<Keypad label=\"Amount keys\" />",
+    "target": "Native attributes and ref reach the group. value is the typed text, so convert it with Number and show it in your own output. decimal swaps the 00 key for a decimal point. The C key empties the value.",
+    "controlled": "function Example() {\n  const [value, setValue] = useState('')\n  return <>\n    <output>{value || '0'}</output>\n    <Keypad label=\"Amount keys\" value={value} onValueChange={setValue} />\n  </>\n}"
+  },
+  "band": {
+    "description": "A strip of color that ends in a wavy line.",
+    "example": "<Band tone=\"mint\">Total $48</Band>",
+    "target": "Native div attributes and ref. Without tone it takes the color of the painted parent. Inside a Dialog or Drawer it reaches both edges, and as the first child it continues the painted heading."
+  },
+  "field-row": {
+    "description": "A colored stamp beside a field or any other content.",
+    "example": "<FieldRow tone=\"sky\" icon=\"★\"><DateField label=\"Due date\" /></FieldRow>",
+    "target": "Native div attributes and ref. The stamp lines up with the box below a visible label. icon is decorative. Leave out tone for a picture that brings its own color."
   }
 }

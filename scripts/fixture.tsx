@@ -1,9 +1,10 @@
 import { createRoot } from 'react-dom/client'
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import {
-  Accordion, BottomNav, Button, Card, Checkbox, DateField, Dialog, Drawer, DropdownMenu, Fab, IconButton, ListRow,
-  NumberField, Pagination, PasswordField, Progress, RadioGroup, SearchField, SegmentedControl, Select, SideMenu, Slider,
-  Switch, Tabs, TextArea, TextField, ToastProvider, useToast,
+  Accordion, Band, BottomNav, Button, Card, Checkbox, DateField, Dialog, Drawer, DropdownMenu, Fab, FieldRow, IconButton,
+  Keypad, ListRow,
+  NumberField, Pagination, PasswordField, Progress, RadioGroup, SearchField, SegmentedControl, Select, SideMenu, Skeleton, Slider,
+  SortableList, Spinner, Stepper, Switch, Table, Tabs, TextArea, TextField, ToastProvider, useToast,
 } from '@doodlepop-ui/react'
 import '@doodlepop-ui/react/styles.css'
 
@@ -123,8 +124,80 @@ function Fixture() {
         popupProps={{className:'test-menu'}} items={items}/>
       <output id="open">{String(open)}</output>
     </div>
+    <section>
+      <Card id="painted" tone="lemon"><TextField label="On paint"/></Card>
+      <div id="fixed-light" style={{colorScheme:'light'}}><TextField label="Fixed light"/></div>
+      <div id="recolored" style={{'--dp-on-paper':'#008080','--dp-shadow-color':'#010203'} as React.CSSProperties}>
+        <TextField label="Recolored"/><Button>Paint</Button>
+      </div>
+      <div id="swapped" style={{'--dp-ink':'#f5f1e6','--dp-paper':'#303030'} as React.CSSProperties}><TextField label="Swapped"/></div>
+    </section>
     <Additions/>
   </main>
 }
 
-createRoot(document.getElementById('root')!).render(<Fixture/>)
+const icon = <svg width="20" height="20"/>
+const places = ['Home','Entries','Budgets','Calendar','Settings'].map(label=>({value:label.toLowerCase(),label,icon}))
+const shops = [{value:'bakery',label:'Bakery',tone:'pink' as const,icon},{value:'market',label:'Market',tone:'mint' as const}]
+const chores = ['Draw','Color','Cut'].map(label=>({value:label.toLowerCase(),label}))
+const months = ['May','June','July']
+
+function More() {
+  const [log,setLog] = useState<string[]>([])
+  const [error,setError] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [month,setMonth] = useState(1)
+  const [rail,setRail] = useState(72)
+  const [amount,setAmount] = useState('')
+  const add = (event:string)=>setLog(previous=>previous.concat(event))
+  return <main id="more" style={{display:'grid',gap:24,padding:16}}>
+    <BottomNav label="Phone" items={places} value="settings" style={{maxWidth:358}}/>
+    <div style={{width:320}}>
+      <SegmentedControl label="Range" style={{width:'100%'}} items={['Weekly','Monthly','Yearly','All time'].map(label=>({value:label,label}))}/>
+    </div>
+    <div style={{display:'grid',width:rail}}><SideMenu label="Rail" items={places} labelVisibility="fit"/></div>
+    <button onClick={()=>setRail(240)}>Widen</button>
+    <FieldRow icon={icon} tone="sky" className="test-stamp">
+      <Select label="Shop" hideLabel={false} name="shop" items={shops} defaultValue="bakery" error={error} icon={<i id="shop-icon"/>}
+        aria-describedby="more-hint" onValueChange={value=>setError(value==='market'?'Closed today':'')}/>
+    </FieldRow>
+    <p id="more-hint">Pick a shop</p>
+    <NumberField label="Boxes" hideLabel={false} defaultValue={2} error="Too many"/>
+    <div>
+      <Button loading={busy} onClick={()=>{ setBusy(true); add('save') }}>Save</Button>
+      <button onClick={()=>setBusy(false)}>Finish saving</button>
+      <IconButton label="Quiet" variant="ghost" tone="mint">+</IconButton>
+      <Fab label="New entry" extended="md" fixed style={{'--dp-fab-bottom':'88px','--dp-fab-side':'40px'} as CSSProperties}>+</Fab>
+    </div>
+    <div>
+      <ListRow title="Bare" description="" trailing="" leading={false}/>
+      <ListRow title="Tall" align="start" className="test-tall" style={{'--dp-divider':'#008080'} as CSSProperties}/>
+    </div>
+    <Stepper label="Month" onPrevious={month>0 ? ()=>setMonth(month-1) : undefined}
+      onNext={month<2 ? ()=>setMonth(month+1) : undefined}>{months[month]}</Stepper>
+    <SortableList label="Chores" items={chores} onValueChange={order=>add(order.join(' '))}/>
+    <SortableList label="Fixed" items={chores} value={['cut']}/>
+    <output id="amount">{amount}</output>
+    <Keypad label="Whole" value={amount} onValueChange={setAmount}/>
+    <Keypad label="Cents" decimal onValueChange={value=>add('cents '+value)}/>
+    <Table label="Sales" rows={[8,1111]} rowKey={row=>row} columns={[
+      {key:'name',header:'Sticker',cell:(_,index)=>'No. '+(index+1),footer:'Total'},
+      {key:'sold',header:'Sold',align:'end',cell:row=>row,footer:1119},
+    ]}/>
+    <Spinner label="Fetching"/><Skeleton lines={3} className="test-bones"/>
+    <Drawer title="Receipt" tone="mint" className="test-receipt" trigger={<Button>Receipt</Button>}>
+      <Band className="test-band">Total</Band>
+      <Dialog title="Remove it?" tone="pink" trigger={<Button>Remove</Button>} popupProps={{className:'test-remove','data-dp-tone':'peach'}}
+        initialFocus={()=>document.getElementById('keep')}><button>First</button><button id="keep">Keep</button></Dialog>
+    </Drawer>
+    <output id="log">{log.join(',')}</output>
+  </main>
+}
+
+function App() {
+  const [more,setMore] = useState(false)
+  if (more) return <More/>
+  return <><Fixture/><button onClick={()=>setMore(true)}>More components</button></>
+}
+
+createRoot(document.getElementById('root')!).render(<App/>)

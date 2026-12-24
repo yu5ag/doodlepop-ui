@@ -14,8 +14,8 @@ export type FieldProps = ElementProps<'input', 'size'> & {
 
 type FrameOptions = {
   id: string | undefined
-  className: string | undefined
-  rootProps: ElementProps<'div'> | undefined
+  className?: string | undefined
+  rootProps?: ElementProps<'div'> | undefined
   error: string | undefined
   descriptions: readonly (string | undefined)[]
 }

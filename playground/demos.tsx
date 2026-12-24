@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ComponentType } from 'react'
 import { BookmarkCheck, House, Inbox, Menu, MoreHorizontal, Send, ShoppingBag, User, Users } from 'lucide-react'
 import { BottomNav, Drawer, DropdownMenu, EmptyState, Pagination, PasswordField, SearchField, SideMenu, StatCard } from '@doodlepop-ui/react'
+import { Band, FieldRow, Keypad, Skeleton, SortableList, Spinner, Stepper, Table } from '@doodlepop-ui/react'
 import { DateField, Fab, IconButton, ListRow, SegmentedControl, TextArea, ToastProvider, useToast } from '@doodlepop-ui/react'
 import { CalendarDays, Columns3, List, Pencil, Share2, Trash2 } from 'lucide-react'
 import { AtSign, Bell, Bold, Bookmark, Check, CircleCheck, Heart, Italic, Plus, Sparkle, Star, Underline, X, Zap } from 'lucide-react'
@@ -92,7 +93,7 @@ function MiniCard() {
   </Card>
 }
 
-export const flavors = [{label:'Strawberry',value:'berry'}, {label:'Vanilla',value:'vanilla'}, {label:'Matcha',value:'matcha'}]
+export const flavors = [{label:'Strawberry',value:'berry',tone:'pink'}, {label:'Vanilla',value:'vanilla',tone:'lemon'}, {label:'Matcha',value:'matcha',tone:'mint'}] as const
 
 const routes = [
   {value:'home',label:'Home',icon:<House/>},
@@ -142,6 +143,26 @@ function Rows() {
   </Card>
 }
 
+const months = ['November 2026','December 2026','January 2027']
+
+function MonthStepper() {
+  const [month,setMonth] = useState(1)
+  return <Stepper label="Month" previousLabel="Previous month" nextLabel="Next month"
+    onPrevious={month>0 ? ()=>setMonth(month-1) : undefined}
+    onNext={month<months.length-1 ? ()=>setMonth(month+1) : undefined}>{months[month]}</Stepper>
+}
+
+function AmountKeys() {
+  const [amount,setAmount] = useState('48')
+  return <div className="amount">
+    <output aria-live="polite">${Number(amount).toLocaleString('en-US')}</output>
+    <Keypad label="Amount" value={amount} onValueChange={next=>setAmount(next.slice(0,7))}/>
+  </div>
+}
+
+const sales = [{name:'Sunny Daisy',sold:128,total:1024},{name:'Planet Pop',sold:64,total:384}]
+const usd = (value:number)=>'$'+value.toLocaleString('en-US')
+
 export const demos: Record<string, {group:string; paint:string; View:ComponentType}> = {
   button: {group:'Actions',paint:'butter',View:ButtonDemo},
   switch: {group:'Inputs',paint:'purple',View:()=> <Switch label="Sound" defaultChecked hideLabel size="lg" />},
@@ -155,7 +176,7 @@ export const demos: Record<string, {group:string; paint:string; View:ComponentTy
   checkbox: {group:'Inputs',paint:'orange',View:Checks},
   'text-field': {group:'Inputs',paint:'rose',View:()=> <TextField label="Email" type="email" icon={<AtSign size={20}/>} placeholder="you@example.com" />},
   'number-field': {group:'Inputs',paint:'butter',View:()=> <NumberField label="Copies" min={0} max={99} defaultValue={3}/>},
-  select: {group:'Inputs',paint:'green',View:()=> <Select items={flavors} label="Flavor" defaultValue="berry"/>},
+  select: {group:'Inputs',paint:'green',View:()=> <Select items={flavors} label="Flavor" hideLabel={false} defaultValue="berry"/>},
   toggle: {group:'Actions',paint:'blue',View:()=> <div className="row">
     <Toggle label="Bold" defaultPressed><Bold/></Toggle><Toggle label="Italic" tone="lemon"><Italic/></Toggle>
     <Toggle label="Underline" tone="mint"><Underline/></Toggle>
@@ -190,13 +211,36 @@ export const demos: Record<string, {group:string; paint:string; View:ComponentTy
     {value:'board',label:'Board',icon:<Columns3 size={20}/>},
   ]}/>},
   'list-row': {group:'Display',paint:'rose',View:Rows},
-  'date-field': {group:'Inputs',paint:'green',View:()=> <DateField label="Party date" defaultValue="2027-01-15"/>},
+  'date-field': {group:'Inputs',paint:'green',View:()=> <DateField label="Party date" icon={<CalendarDays size={20}/>} defaultValue="2027-01-15"/>},
   'text-area': {group:'Inputs',paint:'butter',View:()=> <TextArea label="Note" placeholder="Write a little note"/>},
   'icon-button': {group:'Actions',paint:'blue',View:()=> <div className="row">
     <IconButton label="Edit sketch"><Pencil size={22}/></IconButton>
     <IconButton label="Share sketch" tone="mint"><Share2 size={22}/></IconButton>
-    <IconButton label="Schedule sketch" tone="paper"><CalendarDays size={22}/></IconButton>
+    <IconButton label="Schedule sketch" variant="ghost"><CalendarDays size={22}/></IconButton>
   </div>},
+  spinner: {group:'Feedback',paint:'rose',View:()=> <div className="row">
+    <Spinner size="sm" label="" tone="lemon"/><Spinner label="Loading sketches"/><Spinner size="lg" label="" tone="mint"/>
+  </div>},
+  skeleton: {group:'Feedback',paint:'blue',View:()=> <Card className="loading-row">
+    <Skeleton shape="circle"/><Skeleton lines={2}/>
+  </Card>},
+  stepper: {group:'Navigation',paint:'butter',View:MonthStepper},
+  table: {group:'Display',paint:'green',View:()=> <Table label="Sticker sales" hideLabel rows={sales} rowKey={row=>row.name} columns={[
+    {key:'name',header:'Sticker',cell:row=>row.name,footer:'Total'},
+    {key:'sold',header:'Sold',align:'end',cell:row=>row.sold,footer:192},
+    {key:'total',header:'Sales',align:'end',cell:row=>usd(row.total),footer:usd(1408)},
+  ]}/>},
+  'sortable-list': {group:'Inputs',paint:'purple',View:()=> <SortableList label="Chores" items={[
+    {value:'draw',label:'Draw'},{value:'color',label:'Color'},{value:'cut',label:'Cut out'},
+  ]}/>},
+  keypad: {group:'Inputs',paint:'rose',View:AmountKeys},
+  band: {group:'Layout',paint:'butter',View:()=> <Card className="banded">
+    <Band tone="mint"><strong>$1,248</strong></Band>
+    <span>Saved this year</span>
+  </Card>},
+  'field-row': {group:'Layout',paint:'purple',View:()=> <Card className="stamped">
+    <FieldRow icon={<ShoppingBag size={22}/>} tone="pink"><TextField label="Shop" placeholder="Corner bakery"/></FieldRow>
+  </Card>},
   fab: {group:'Actions',paint:'purple',View:()=> <Fab label="New sketch" extended><Plus size={26} strokeWidth={3}/></Fab>},
 }
 
