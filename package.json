@@ -35,6 +35,6 @@
     "react-dom": "^19",
     "typescript": "~5.9.3"
   },
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "MIT"
 }
