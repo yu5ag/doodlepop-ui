@@ -21,7 +21,7 @@ export function Dialog({ trigger, title, description, children, tone, closeLabel
     {trigger && <BaseDialog.Trigger render={trigger} />}
     <BaseDialog.Portal container={portalContainer}>
       <BaseDialog.Backdrop forceRender {...backdropProps} className={'dp-shade ' + (backdropProps?.className ?? '')} />
-      <BaseDialog.Popup {...popup} initialFocus={initialFocus} finalFocus={finalFocus} data-dp-tone={tone}>
+      <BaseDialog.Popup data-dp-tone={tone} {...popup} initialFocus={initialFocus} finalFocus={finalFocus}>
         <Titlebar title={title} closeLabel={closeLabel} tone={tone} />
         {description && <BaseDialog.Description className="dp-description">{description}</BaseDialog.Description>}
         {children}

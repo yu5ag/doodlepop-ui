@@ -21,7 +21,7 @@ export function Drawer({ title, trigger, children, side = 'right', tone, closeLa
     {trigger && <Dialog.Trigger render={trigger} />}
     <Dialog.Portal container={portalContainer}>
       <Dialog.Backdrop forceRender {...backdropProps} className={'dp-shade ' + (backdropProps?.className ?? '')} />
-      <Dialog.Popup {...popup} initialFocus={initialFocus} finalFocus={finalFocus} data-side={side} data-dp-tone={tone}>
+      <Dialog.Popup data-dp-tone={tone} {...popup} initialFocus={initialFocus} finalFocus={finalFocus} data-side={side}>
         <Titlebar title={title} closeLabel={closeLabel} tone={tone} />
         {children}
       </Dialog.Popup>
