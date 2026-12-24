@@ -21,9 +21,9 @@ function Spark({x, y, r, fill = paper}: {x:number; y:number; r:number; fill?:str
     d="M0-22Q2-3 18 0Q2 4 0 22Q-3 4-18 0Q-2-4 0-22Z" strokeWidth="3" strokeLinejoin="round" />
 }
 
-function Wordmark() {
+function Wordmark({viewBox = '0 0 1200 490'}: {viewBox?:string}) {
   const colors = ['lemon','pink','sky','mint','peach','lemon','pink','mint','sky']
-  return <svg viewBox="0 0 1200 490" className="poster" strokeLinejoin="round" strokeLinecap="round">
+  return <svg viewBox={viewBox} className="poster" strokeLinejoin="round" strokeLinecap="round">
     <defs>
       <g id="lettering" textAnchor="middle">
         <text x="515" y="146" fontSize="127" fontFamily="var(--dp-display)" fontWeight="700" letterSpacing="-3">
@@ -34,7 +34,7 @@ function Wordmark() {
       </g>
       <path id="pop" d="M-80-11-97-56-52-52-37-93-6-65 29-98 41-55 94-66 79-22 115-2 75 22 90 65 42 56 18 94-8 62-51 89-56 48-106 46-82 10-118-15Z"/>
     </defs>
-    <path fill={paper} stroke={ink} strokeWidth="4" d="M-8 351Q55 327 83 388Q157 347 190 415Q227 393 259 421Q374 420 585 416Q752 413 875 426Q933 379 997 412Q1022 360 1099 391Q1126 315 1206 332V502H-8Z"/>
+    <path className="ground" fill={paper} stroke={ink} strokeWidth="4" d="M-8 351Q55 327 83 388Q157 347 190 415Q227 393 259 421Q374 420 585 416Q752 413 875 426Q933 379 997 412Q1022 360 1099 391Q1126 315 1206 332V602H-8Z"/>
     <g fill="none" stroke={ink} strokeWidth="5">
       <path d="M135 125l-24 3m28-25L101 84m44-6L128 57" />
       <path d="M290 207q-20-6-46 8t-46-3q-7-14 12-16t-11 27q-15 12-51 11m21-16-24 16 23 16" strokeWidth="4"/>
@@ -68,6 +68,17 @@ function Cover() {
   const Sound = demos.switch.View
   return <section data-image="doodlepop" className="cover">
     <Wordmark/>
+    <Parade/>
+    <div className="cover-click"><Click/></div>
+    <div className="cover-switch"><Sound/></div>
+  </section>
+}
+
+function Social() {
+  const Click = demos.button.View
+  const Sound = demos.switch.View
+  return <section data-image="social-preview" data-scale="css" className="cover social">
+    <Wordmark viewBox="0 -42 1200 600"/>
     <Parade/>
     <div className="cover-click"><Click/></div>
     <div className="cover-switch"><Sound/></div>
@@ -152,6 +163,7 @@ function Invite() {
 
 createRoot(document.getElementById('root')!).render(<>
   <Cover/>
+  <Social/>
   {links.map(([name,text,Icon,tone])=>
     <div data-image={'link-'+name} className="jump" key={name}>
       <Button shape="pill" tone={tone}><Icon strokeWidth={2.5} size={19}/>{text}</Button>

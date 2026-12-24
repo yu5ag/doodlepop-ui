@@ -32,7 +32,7 @@ export function releaseVersion(base) {
   return version
 }
 
-export function pipeline({ repo, sha, api = github, sleep = wait }) {
+export function pipeline({ repo, sha, runId, api = github, sleep = wait }) {
   const owner = repo.split('/')[0]
   const tip = branch => api('git/ref/heads/' + branch).object.sha
   const matches = (pr, head, base) =>
@@ -87,6 +87,14 @@ export function pipeline({ repo, sha, api = github, sleep = wait }) {
     await checks(pr, false)
   }
 
+  // The running promotion is itself a pending check on this commit, so GitHub reports "unstable" until it ends.
+  function onlyPromotionPending() {
+    const runs = api('actions/runs?per_page=100&head_sha=' + sha).workflow_runs
+    const others = runs.filter(run => String(run.id) !== String(runId))
+    return others.length < runs.length &&
+      others.every(run => run.status === 'completed' && ['success', 'skipped', 'neutral'].includes(run.conclusion))
+  }
+
   async function promote(validate) {
     if (tip('rc') !== sha || !versionPR(sha)) return
     const main = tip('main')
@@ -103,7 +111,9 @@ export function pipeline({ repo, sha, api = github, sleep = wait }) {
       assert(current.state === 'open' && matches(current, 'rc', 'main'))
       assert.equal(current.head.sha, sha, 'rc changed during promotion')
       assert.equal(current.base.sha, pr.base.sha, 'main changed during promotion')
-      if (current.mergeable_state === 'clean') {
+      const ready = current.mergeable_state === 'clean' ||
+        (current.mergeable_state === 'unstable' && onlyPromotionPending())
+      if (ready) {
         const result = api('pulls/' + pr.number + '/merge', 'PUT', { sha, merge_method: 'merge' })
         assert(result.merged && result.sha, 'GitHub did not merge the release PR')
         // A merge made with GITHUB_TOKEN does not start a push workflow.
@@ -131,9 +141,9 @@ export function pipeline({ repo, sha, api = github, sleep = wait }) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { GITHUB_REPOSITORY: repo, GITHUB_SHA: sha, GITHUB_OUTPUT, PR_NUMBER, EXPECTED_SHA } = process.env
+  const { GITHUB_REPOSITORY: repo, GITHUB_SHA: sha, GITHUB_RUN_ID: runId, GITHUB_OUTPUT, PR_NUMBER, EXPECTED_SHA } = process.env
   assert(repo && sha && process.env.GH_TOKEN && process.env.GITHUB_ACTIONS === 'true')
-  const flow = pipeline({ repo, sha })
+  const flow = pipeline({ repo, sha, runId })
   const command = process.argv[2]
   if (command === 'version') {
     if (git('diff', '--name-only', 'origin/main', 'HEAD') && flow.needsVersion()) {

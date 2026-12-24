@@ -1,5 +1,11 @@
 # @doodlepop-ui/react
 
+## 0.1.2
+
+### Patch Changes
+
+- Ship the changes on rc through 92cf5af.
+
 ## 0.1.1
 
 ### Patch Changes
