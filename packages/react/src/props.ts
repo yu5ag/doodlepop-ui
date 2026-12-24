@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, CSSProperties, JSX, RefObject } from 'react'
+import type { Tone } from './palette.js'
 
 export type Size = 'sm' | 'md' | 'lg'
 export type DoodleStyle = CSSProperties | (CSSProperties & { [key: `--dp-${string}`]: string | number | undefined })
@@ -20,10 +21,14 @@ export type OpenProps = {
   popupProps?: SlotProps<'div'>
 }
 
+export type FocusTarget = boolean | RefObject<HTMLElement | null>
+  | ((interaction: 'mouse' | 'touch' | 'pen' | 'keyboard' | '') => boolean | HTMLElement | null | void)
+
 export type ModalProps = ElementProps<'div', 'title'> & OpenProps & {
+  tone?: Tone
   backdropProps?: SlotProps<'div'>
-  initialFocus?: boolean | RefObject<HTMLElement | null>
-  finalFocus?: boolean | RefObject<HTMLElement | null>
+  initialFocus?: FocusTarget
+  finalFocus?: FocusTarget
 }
 
 export type NumericFormat = {

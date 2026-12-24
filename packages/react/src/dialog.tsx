@@ -4,6 +4,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import type { ReactElement, ReactNode } from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import type { ModalProps } from './props.js'
+import { Titlebar } from './titlebar.js'
 
 export type DialogProps = ModalProps & {
   trigger?: ReactElement
@@ -13,22 +14,15 @@ export type DialogProps = ModalProps & {
   closeLabel?: string
 }
 
-export function Dialog({ trigger, title, description, children, closeLabel = 'Close',
+export function Dialog({ trigger, title, description, children, tone, closeLabel = 'Close',
   backdropProps, initialFocus, finalFocus, open, defaultOpen, onOpenChange, portalContainer, popupProps, ...props }: DialogProps) {
   const popup = mergeProps<'div'>({ className: 'dp-dialog' }, props, popupProps)
   return <BaseDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
     {trigger && <BaseDialog.Trigger render={trigger} />}
     <BaseDialog.Portal container={portalContainer}>
-      <BaseDialog.Backdrop {...backdropProps} className={'dp-shade ' + (backdropProps?.className ?? '')} />
-      <BaseDialog.Popup {...popup} initialFocus={initialFocus} finalFocus={finalFocus}>
-        <div className="dp-titlebar">
-          <BaseDialog.Title className="dp-title">{title}</BaseDialog.Title>
-          <BaseDialog.Close className="dp-close" aria-label={closeLabel}>
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="m4 4 12 12M16 4 4 16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </BaseDialog.Close>
-        </div>
+      <BaseDialog.Backdrop forceRender {...backdropProps} className={'dp-shade ' + (backdropProps?.className ?? '')} />
+      <BaseDialog.Popup data-dp-tone={tone} {...popup} initialFocus={initialFocus} finalFocus={finalFocus}>
+        <Titlebar title={title} closeLabel={closeLabel} tone={tone} />
         {description && <BaseDialog.Description className="dp-description">{description}</BaseDialog.Description>}
         {children}
       </BaseDialog.Popup>

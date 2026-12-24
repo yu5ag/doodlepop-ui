@@ -8,12 +8,12 @@ type Entry = typeof catalog[number]
 type Option = string | number | boolean | null
 const colors = ['lemon','pink','mint','sky','lilac','peach','paper','ink']
 const options: Record<string, Option[]> = {
-  tone: colors, shape: ['round','pill','square'], portrait: ['cat','rabbit','frog','bear'],
-  size: ['sm','md','lg'], align: ['start','center','end'], orientation: ['vertical','horizontal'],
+  tone: colors, shape: ['round','pill','square'], lines: [1,3,5], portrait: ['cat','rabbit','frog','bear'],
+  size: ['sm','md','lg'], align: ['start','center','end'], variant: ['solid','ghost'], orientation: ['vertical','horizontal'],
   labelVisibility: ['auto','always','selected','hidden'], side: ['top','right','bottom','left'],
   visibleCount: [3,5,7], delay:[0,200,500], value: [0,40,72,100,null],
 }
-const flags = ['disabled','readOnly','indeterminate','hideLabel','hideValue','multiple','keepMounted','required','extended','selected','chevron']
+const flags = ['disabled','readOnly','indeterminate','hideLabel','hideValue','multiple','keepMounted','required','extended','selected','chevron','loading','decimal']
 
 function codeFor(example:string, changes:Record<string,Option>) {
   let result = example
@@ -60,6 +60,9 @@ export function Customize({entry, snippet}:{entry:Entry; snippet:(text:string)=>
         if (entry.slug==='avatar' && key==='size') choices=[40,56,80,112]
         if (entry.slug==='drawer' && key==='side') choices=['left','right','bottom']
         if (entry.slug==='toast' && key==='side') choices=['top','bottom']
+        if (entry.slug==='skeleton' && key==='shape') choices=['text','block','circle']
+        if (entry.slug==='list-row' && key==='align') choices=['start','center']
+        if (entry.slug==='side-menu' && key==='labelVisibility') choices=[...values,'fit']
         return <div className="choice-row" key={key} role="group" aria-label={key}>
           <code>{key}</code>
           <div>{choices.map(option=>{
