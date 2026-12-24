@@ -438,4 +438,10 @@
   --dp-error-text: var(--dp-pink);
 }
 :is(.dp-setting,.dp-field,.dp-slider,.dp-progress,.dp-tabs,.dp-empty) { color: var(--dp-text, var(--dp-ink)); }
+@supports (color: light-dark(black, white)) {
+  :is(.dp-setting,.dp-field,.dp-slider,.dp-progress,.dp-tabs,.dp-empty) {
+    color: var(--dp-text, light-dark(var(--dp-ink), var(--dp-paper)));
+  }
+  .dp-error { color: var(--dp-error-text, light-dark(var(--dp-danger), var(--dp-pink))); }
+}
 :is(.dp-box,.dp-tablist,.dp-check,.dp-switch,.dp-counter,.dp-thumb) { color: var(--dp-ink); }

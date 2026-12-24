@@ -126,6 +126,8 @@ The gallery follows your system theme while the page is open. Use the moon or su
 </p>
 </details>
 
+In your app, set `color-scheme: light dark` on the page or container that follows the system. Labels and validation messages on transparent controls adapt to that surface in browsers that support `light-dark()`. Set `color-scheme: light` on a fixed light panel or `dark` on a fixed dark one. Doodlepop keeps its painted cards and buttons colorful in both modes.
+
 After importing the stylesheet, override variables on `:root` for the whole app or on a container for one section.
 
 ```css

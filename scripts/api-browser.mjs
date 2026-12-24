@@ -38,6 +38,19 @@ export async function exercise(fixture, shots) {
       if (shots) await at('.samples').screenshot({path:shots+'/components-'+width+'.png'})
     }
     await page.setViewportSize({width:1000,height:930})
+    await page.addStyleTag({content:'html { color-scheme: light dark; }'})
+    for (const colorScheme of ['light','dark','light']) {
+      await page.emulateMedia({colorScheme})
+      const dark = colorScheme === 'dark'
+      const ink = 'rgb(23, 21, 26)'
+      const paper = 'rgb(255, 253, 246)'
+      assert.equal(await css('.dp-progress','color'),dark ? paper : ink)
+      assert.equal(await css('.dp-radios label:first-child','color'),dark ? paper : ink)
+      assert.equal(await css('label[for="name"]','color'),dark ? paper : ink)
+      assert.equal(await css('.dp-field:has(#name) .dp-error','color'),dark ? 'rgb(255, 150, 197)' : 'rgb(135, 0, 34)')
+      assert.equal(await css('#name','color'),ink)
+      assert.equal(await css('.dp-card .outside','color'),paper)
+    }
     const active = ()=>at('.test-tab[aria-selected=true]').allTextContents()
     assert.deepEqual(await active(),['B'])
     await click('Both')
