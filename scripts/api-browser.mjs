@@ -64,6 +64,9 @@ export async function exercise(fixture, shots) {
       assert.equal(await css('#recolored .dp-box','borderTopColor'),'rgb(0, 128, 128)')
       assert.match(await css('#recolored .dp-box','boxShadow'),/^rgb\(1, 2, 3\)/)
       assert.equal(await css('#recolored .dp-button','color'),ink)
+      // Apps that swapped ink and paper by hand before dark surfaces existed stay readable.
+      assert.equal(await css('#swapped .dp-box','backgroundColor'),slate)
+      assert.equal(await css('#swapped .dp-box','color'),dark ? paper : 'rgb(245, 241, 230)')
     }
     const active = ()=>at('.test-tab[aria-selected=true]').allTextContents()
     assert.deepEqual(await active(),['B'])
@@ -390,6 +393,7 @@ async function more(page) {
   await at('.test-remove').waitFor()
   await page.waitForFunction(()=>document.activeElement?.id==='keep')
   assert.equal(await at('.dp-shade').count(),2)
+  assert.equal(await at('.test-remove').getAttribute('data-dp-tone'),'peach')
   const covered = await at('.test-receipt').evaluate(el=>{
     const box = el.getBoundingClientRect()
     return document.elementFromPoint(box.right-30,box.bottom-30).className.includes('dp-shade')

@@ -130,6 +130,7 @@ function Fixture() {
       <div id="recolored" style={{'--dp-on-paper':'#008080','--dp-shadow-color':'#010203'} as React.CSSProperties}>
         <TextField label="Recolored"/><Button>Paint</Button>
       </div>
+      <div id="swapped" style={{'--dp-ink':'#f5f1e6','--dp-paper':'#303030'} as React.CSSProperties}><TextField label="Swapped"/></div>
     </section>
     <Additions/>
   </main>
@@ -186,7 +187,7 @@ function More() {
     <Spinner label="Fetching"/><Skeleton lines={3} className="test-bones"/>
     <Drawer title="Receipt" tone="mint" className="test-receipt" trigger={<Button>Receipt</Button>}>
       <Band className="test-band">Total</Band>
-      <Dialog title="Remove it?" tone="pink" trigger={<Button>Remove</Button>} popupProps={{className:'test-remove'}}
+      <Dialog title="Remove it?" tone="pink" trigger={<Button>Remove</Button>} popupProps={{className:'test-remove','data-dp-tone':'peach'}}
         initialFocus={()=>document.getElementById('keep')}><button>First</button><button id="keep">Keep</button></Dialog>
     </Drawer>
     <output id="log">{log.join(',')}</output>

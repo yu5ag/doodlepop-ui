@@ -148,14 +148,14 @@ After importing the stylesheet, override variables on `:root` for the whole app 
 | --- | --- |
 | Palette | --dp-lemon, --dp-pink, --dp-mint, --dp-sky, --dp-lilac, --dp-peach |
 | Neutral surfaces | --dp-paper in the light scheme, --dp-slate in the dark one |
-| Text and outlines | --dp-ink on paint, --dp-on-paper on neutral surfaces, --dp-muted for placeholders |
+| Text and outlines | --dp-ink on paint and paper, --dp-chalk on slate, --dp-on-paper for every neutral surface, --dp-muted for placeholders |
 | Type | --dp-font, --dp-display, --dp-stat-size |
 | Outlines, shadows and corners | --dp-line, --dp-divider, --dp-shadow, --dp-shadow-color, --dp-radius |
 | Messages and focus | --dp-danger, --dp-invalid, --dp-focus |
 | Overlays | --dp-veil, --dp-overlay-z, --dp-float-z |
 | Fixed Fab | --dp-fab-bottom, --dp-fab-side |
 
-Without `--dp-on-paper`, neutral surfaces use `--dp-ink` in the light scheme and `--dp-paper` in the dark one. To match your own elements, read `--dp-surface`, `--dp-outline`, `--dp-border` and `--dp-lift` from `:root`. They follow the scheme, so change the variables above instead of these.
+Set `--dp-on-paper` to give neutral surfaces another text and outline color than painted parts, in both schemes at once. To match your own elements, read `--dp-surface`, `--dp-outline`, `--dp-border` and `--dp-lift` from `:root`. They follow the scheme, so change the variables above instead of these.
 
 DynaPuff, the display font, has digits of different widths. Use `--dp-font` for amounts that line up in a column, as Table does.
 

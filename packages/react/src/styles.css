@@ -1,12 +1,13 @@
 /* Doodlepop UI */
 /*
- * --dp-ink writes on paint. --dp-outline writes on the surface around it: ink on paper, paper on slate.
+ * --dp-ink writes on paint. --dp-outline writes on the surface around it: ink on paper, chalk on slate.
  * A light-dark() value follows color-scheme, so one page can mix light and dark sections.
  */
 :root {
   --dp-ink: #17151a;
   --dp-paper: #fffdf6;
   --dp-slate: #303030;
+  --dp-chalk: #fffdf6;
   --dp-lemon: #ffdc39;
   --dp-pink: #ff96c5;
   --dp-mint: #75e8b4;
@@ -44,7 +45,7 @@
   }
   :root, :where([data-dp-theme],[data-dp-tone],[class^="dp-"],[class*=" dp-"]) {
     --dp-surface: light-dark(var(--dp-paper), var(--dp-slate));
-    --dp-outline: var(--dp-on-paper, light-dark(var(--dp-ink), var(--dp-paper)));
+    --dp-outline: var(--dp-on-paper, light-dark(var(--dp-ink), var(--dp-chalk)));
     --dp-cast: var(--dp-shadow-color, light-dark(var(--dp-ink), #000));
   }
   .dp-band {
