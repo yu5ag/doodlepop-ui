@@ -268,6 +268,20 @@ pre { margin: 0; white-space: pre-wrap; font: 500 .86rem/1.6 ui-monospace, monos
 .live > .dp-stat { width: min(214px,100%); }
 .live:has(.dp-side-menu) { padding-block: 4px; }
 .row-list { width: 100%; padding: 0; overflow: hidden; }
+.live > :is(.dp-table-root,.dp-sortable,.amount,.loading-row,.banded,.stamped) { width: 100%; max-width: 272px; }
+.live .dp-table :is(th,td) { padding: 8px 12px; }
+.amount { display: grid; gap: 12px; }
+.amount output { font: 600 1.6rem/1.2 var(--dp-display); text-align: end; }
+.amount .dp-keypad { gap: 8px; }
+.amount .dp-button { min-height: 44px; font-size: 1.25rem; }
+.loading-row { display: flex; align-items: center; gap: 16px; padding: 16px; }
+.loading-row > :first-child { flex: none; }
+.banded { display: grid; gap: 8px; padding: 0 0 16px; overflow: hidden; }
+.banded strong { font: 600 1.6rem/1.2 var(--dp-display); }
+.banded > span { padding-inline: 24px; }
+.stamped { padding: 16px; }
+/* Previews inside the docs dialog are not part of its own layout. */
+.stage { --dp-bleed: initial; }
 @media (min-width: 1051px) and (max-width: 1279px) {
   .filters { gap: 8px; }
   .filters button { padding: 8px 13px; font-size: 15px; }

@@ -191,7 +191,7 @@ async function interactions(p) {
   await button('Actions').click()
   assert.equal(await p.getByRole('article').count(), 4)
   await button('Navigation').click()
-  assert.equal(await p.getByRole('article').count(), 5)
+  assert.equal(await p.getByRole('article').count(), 6)
   for (const name of ['Mobile', 'Sidebar']) {
     const nav = p.getByRole('navigation', {name})
     const profile = nav.getByRole('button', {name:'Profile'})

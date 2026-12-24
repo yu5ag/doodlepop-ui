@@ -14,6 +14,7 @@ export type ListRowProps = ElementProps<'div', 'title' | 'rel' | 'onClick' | 're
   chevron?: boolean
   selected?: boolean
   tone?: Tone
+  align?: 'center' | 'start'
   disabled?: boolean
   href?: string
   target?: string
@@ -22,8 +23,13 @@ export type ListRowProps = ElementProps<'div', 'title' | 'rel' | 'onClick' | 're
   ref?: Ref<HTMLElement>
 }
 
+// An empty string or a failed && leaves no gap behind.
+function filled(node: ReactNode) {
+  return node != null && node !== '' && typeof node !== 'boolean'
+}
+
 export function ListRow({ title, description, leading, trailing, chevron = false, selected = false, tone = 'lemon',
-  disabled = false, href, target, rel, className = '', ref, ...props }: ListRowProps) {
+  align = 'center', disabled = false, href, target, rel, className = '', ref, ...props }: ListRowProps) {
   function element() {
     if (href && !disabled) return <a href={href} target={target} rel={rel} />
     if (href || props.onClick) return <Button type="button" disabled={disabled} />
@@ -37,14 +43,15 @@ export function ListRow({ title, description, leading, trailing, chevron = false
       ...props,
       className: 'dp-row ' + className,
       'data-dp-tone': tone,
+      'data-align': align,
       'data-disabled': disabled ? '' : undefined,
       children: <>
-        {leading != null && <span className="dp-row-slot">{leading}</span>}
+        {filled(leading) && <span className="dp-row-slot">{leading}</span>}
         <span className="dp-row-text">
           <span>{title}</span>
-          {description != null && <small>{description}</small>}
+          {filled(description) && <small>{description}</small>}
         </span>
-        {trailing != null && <span className="dp-row-slot">{trailing}</span>}
+        {filled(trailing) && <span className="dp-row-slot">{trailing}</span>}
         {chevron && <svg className="dp-row-chevron" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
           <path d="m7 3 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>}

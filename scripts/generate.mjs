@@ -13,7 +13,7 @@ assert(!site.search && !site.hash && !site.username && !site.password && ['https
 const homepage = site.href.replace(/\/$/, '')
 const license = readFileSync('LICENSE','utf8')
 const notice = '/*!\n' + license + '*/\n'
-const helpers = new Map([['palette','ts'],['props','ts'],['field','ts'],['selection','ts'],['navigation','tsx']])
+const helpers = new Map([['palette','ts'],['props','ts'],['field','ts'],['selection','ts'],['navigation','tsx'],['titlebar','tsx']])
 const registryUrl = slug => `${homepage}/r/${slug}.json`
 const read = path => readFileSync('packages/react/' + path, 'utf8')
 const json = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + '\n')

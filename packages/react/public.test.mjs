@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Switch, Checkbox, NumberField, BottomNav, SideMenu, DateField, TextArea, ListRow, IconButton, Fab, SegmentedControl, ToastProvider, useToast } from '@doodlepop-ui/react'
+import { Button, Select, Switch, Checkbox, NumberField, BottomNav, SideMenu, DateField, TextArea, ListRow, IconButton, Fab, SegmentedControl, ToastProvider, useToast } from '@doodlepop-ui/react'
 import catalog from '../mcp/catalog.json' with { type: 'json' }
 import registry from '../../dist/site/r/registry.json' with { type: 'json' }
 
@@ -62,6 +62,7 @@ test('ListRow picks an element that matches its behavior', () => {
   assert.match(render({ onClick() {} }), /^<button type="button"/)
   assert.match(render({ href: '/orders', disabled: true }), /^<button [^>]*disabled=""/)
   assert.match(render({ selected: true }), /aria-current="true"/)
+  assert.doesNotMatch(render({ description: '', leading: false, trailing: '' }), /<small|dp-row-slot/)
 })
 
 test('icon controls keep an accessible name', () => {
@@ -69,8 +70,28 @@ test('icon controls keep an accessible name', () => {
   assert.match(render(IconButton, { label: 'Add' }), /aria-label="Add"/)
   assert.match(render(Fab, { label: 'Add' }), /aria-label="Add"/)
   assert.doesNotMatch(render(Fab, { label: 'Add', extended: true }), /aria-label/)
+  assert.match(render(Fab, { label: 'Add', extended: 'md' }), /aria-label="Add"/)
   const items = [{ value: 'list', label: 'List', icon: '=' }]
   assert.match(renderToStaticMarkup(createElement(SegmentedControl, { label: 'View', items, hideLabels: true })), /aria-label="List"/)
+})
+
+test('Select and NumberField keep their plain markup until they need a frame', () => {
+  const plain = renderToStaticMarkup(createElement(Select, { label: 'Shop', items: [] }))
+  assert.match(plain, /^<button [^>]*aria-label="Shop"/)
+  assert.doesNotMatch(plain, /dp-field/)
+  assert.doesNotMatch(renderToStaticMarkup(createElement(NumberField, { label: 'Copies' })), /dp-field|<label/)
+  const framed = renderToStaticMarkup(createElement(Select, { label: 'Shop', items: [], error: '' }))
+  assert.match(framed, /^<div class="dp-field"><button /)
+  assert.doesNotMatch(framed, /role="alert"/)
+})
+
+test('a loading Button stays named and focusable', () => {
+  const html = renderToStaticMarkup(createElement(Button, { loading: true }, 'Save'))
+  assert.match(html, /aria-busy="true"/)
+  assert.match(html, /aria-disabled="true"/)
+  assert.doesNotMatch(html, / disabled=/)
+  assert.match(html, />Save</)
+  assert.doesNotMatch(renderToStaticMarkup(createElement(Button, null, 'Save')), /aria-busy|dp-spinner/)
 })
 
 test('useToast works during server rendering and needs a provider', () => {
@@ -82,7 +103,7 @@ test('useToast works during server rendering and needs a provider', () => {
 test('registry, public types and text pages agree', () => {
   assert.match(read('dist/index.js'), /^['"]use client['"]/)
   assert.equal(item('styles').files[0].content, read('dist/styles.css'))
-  assert.deepEqual(registry.items.map(i => i.name), ['styles', 'palette', 'props', 'field', 'selection', 'navigation', ...catalog.map(c => c.slug)])
+  assert.deepEqual(registry.items.map(i => i.name), ['styles', 'palette', 'props', 'field', 'selection', 'navigation', 'titlebar', ...catalog.map(c => c.slug)])
   const files = readdirSync(new URL('../../dist/site/r/', import.meta.url))
   assert.deepEqual(files.sort(), ['registry.json', ...registry.items.map(i => i.name + '.json')].sort(),
     'Unexpected registry files. Rebuild in a clean workspace after renaming or removing components.')

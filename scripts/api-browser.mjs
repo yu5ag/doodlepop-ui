@@ -126,6 +126,8 @@ export async function exercise(fixture, shots) {
     await page.keyboard.press('Escape')
     await at('.test-menu').waitFor({state:'detached'})
     await additions(page)
+    await click('More components')
+    await more(page)
     assert.deepEqual(errors,[])
   } finally { await browser.close() }
 }
@@ -238,16 +240,177 @@ async function additions(page) {
   assert(await role('button','New sketch').getByText('New sketch').isVisible())
 }
 
+async function more(page) {
+  const at = s=>page.locator(s)
+  const role = (type,name)=>page.getByRole(type,{name,exact:true})
+  const css = (selector,key)=>at(selector).evaluate((el,k)=>getComputedStyle(el)[k],key)
+  const logged = text=>page.waitForFunction(value=>document.querySelector('#log').textContent.endsWith(value),text)
+  const focused = locator=>locator.evaluate(el=>el===document.activeElement)
+  const oneLine = (selector)=>at(selector).evaluateAll(labels=>labels.every(el=>{
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    return range.getClientRects().length===1 && el.scrollWidth<=el.clientWidth+1
+  }))
+  await at('#more').waitFor()
+  assert(await oneLine('[aria-label=Phone] [aria-current] .dp-nav-text'),'The active label fits beside four icons')
+  assert(await oneLine('[aria-label=Range] .dp-segment > span'),'Four segments fit in 320 pixels')
+
+  const rail = role('navigation','Rail')
+  const tip = at('.dp-tooltip')
+  assert(await rail.getByText('Budgets').evaluate(el=>el.offsetWidth<=1))
+  await rail.getByRole('button',{name:'Budgets'}).hover()
+  await tip.waitFor()
+  assert.equal(await tip.innerText(),'Budgets')
+  await page.mouse.move(900,5)
+  await tip.waitFor({state:'detached'})
+  await role('button','Widen').click()
+  assert(await rail.getByText('Budgets').evaluate(el=>el.offsetWidth>20))
+  await rail.getByRole('button',{name:'Budgets'}).hover()
+  await page.waitForTimeout(400)
+  assert.equal(await tip.count(),0,'A visible label needs no tooltip')
+
+  const shop = role('combobox','Shop')
+  assert.equal(await shop.getAttribute('aria-describedby'),'more-hint')
+  assert.equal(await shop.locator('.dp-stamp').getAttribute('data-dp-tone'),'pink')
+  assert.equal(await shop.locator('#shop-icon').count(),1)
+  await page.getByText('Shop',{exact:true}).click()
+  assert(await focused(shop))
+  await shop.press('Enter')
+  await role('option','Market').click()
+  const closed = page.getByRole('alert').filter({hasText:'Closed today'})
+  await closed.waitFor()
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('role')==='combobox')
+  assert.equal(await shop.getAttribute('aria-describedby'),'more-hint '+await closed.getAttribute('id'))
+  assert.equal(await shop.getAttribute('aria-invalid'),'true')
+  assert.match(await shop.innerText(),/Market/)
+  const level = await at('.test-stamp').evaluate(el=>{
+    const middle = selector=>{ const box = el.querySelector(selector).getBoundingClientRect(); return box.top+box.height/2 }
+    return Math.abs(middle('.dp-stamp')-middle('.dp-select'))
+  })
+  assert(level<=1,'The stamp sits level with the box: '+level)
+  const boxes = page.getByLabel('Boxes',{exact:true})
+  assert.equal(await boxes.getAttribute('aria-invalid'),'true')
+  assert.equal(await at('[id="'+await boxes.getAttribute('aria-describedby')+'"]').innerText(),'Too many')
+
+  const save = role('button','Save')
+  const width = (await save.boundingBox()).width
+  await save.press('Enter')
+  await logged('save')
+  assert.equal(await save.getAttribute('aria-busy'),'true')
+  assert.equal((await save.boundingBox()).width,width)
+  assert(await focused(save))
+  await save.press('Enter')
+  await save.click({force:true})
+  assert.equal(await at('#log').innerText(),'save')
+  await role('button','Finish saving').click()
+  assert.equal(await save.getAttribute('aria-busy'),null)
+  assert.equal(await css('.dp-icon-button','backgroundColor'),'rgba(0, 0, 0, 0)')
+  assert.equal(await css('.dp-icon-button','boxShadow'),'none')
+  const fab = role('button','New entry')
+  assert.deepEqual([await css('.dp-fab','bottom'),await css('.dp-fab','right')],['88px','40px'])
+  assert(await fab.getByText('New entry').isVisible())
+  await page.setViewportSize({width:390,height:930})
+  assert(await fab.getByText('New entry').isHidden())
+  assert.equal(await css('.dp-fab','width'),'60px')
+  await page.setViewportSize({width:1000,height:930})
+
+  assert.equal(await at('.dp-row').first().locator('small,.dp-row-slot').count(),0)
+  assert.equal(await css('.test-tall','borderTopColor'),'rgb(0, 128, 128)')
+  assert.equal(await css('.test-tall','alignItems'),'flex-start')
+
+  const month = role('group','Month')
+  await month.getByRole('button',{name:'Next'}).press('Enter')
+  await month.getByText('July').waitFor()
+  assert(await focused(month.getByRole('button',{name:'Next'})),'The arrow keeps focus at the end')
+  assert.equal(await month.getByRole('button',{name:'Next'}).getAttribute('aria-disabled'),'true')
+  await month.getByRole('button',{name:'Next'}).press('Enter')
+  assert.equal(await month.locator('strong').innerText(),'July')
+
+  const chores = role('list','Chores')
+  const order = list=>list.getByRole('listitem').allInnerTexts()
+  const draw = role('button','Reorder Draw').first()
+  await draw.press('ArrowDown')
+  await logged('color draw cut')
+  assert.deepEqual(await order(chores),['Color','Draw','Cut'])
+  assert(await focused(draw),'A moved handle keeps focus')
+  await page.getByRole('status').filter({hasText:'Draw moved to 2 of 3'}).waitFor({state:'attached'})
+  await draw.press('End')
+  await logged('color cut draw')
+  await draw.press('Home')
+  await logged('draw color cut')
+  await draw.scrollIntoViewIfNeeded()
+  async function drag(distance) {
+    const box = await draw.boundingBox()
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+    await page.mouse.down()
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2+distance,{steps:8})
+    await at('[data-dragging]').waitFor()
+  }
+  const before = await at('#log').innerText()
+  await drag(70)
+  await page.keyboard.press('Escape')
+  await at('[data-dragging]').waitFor({state:'detached'})
+  await page.mouse.up()
+  assert.equal(await at('#log').innerText(),before,'Escape cancels a drag')
+  await drag(300)
+  await page.mouse.up()
+  await logged('color cut draw')
+  assert.deepEqual(await order(chores),['Color','Cut','Draw'])
+  const fixed = role('list','Fixed')
+  await fixed.getByRole('button',{name:'Reorder Cut'}).press('ArrowDown')
+  assert.deepEqual(await order(fixed),['Cut','Draw','Color'],'A controlled order waits for its owner')
+
+  const whole = role('group','Whole')
+  for (const key of ['00','4','8','00']) await whole.getByRole('button',{name:key,exact:true}).click()
+  assert.equal(await at('#amount').innerText(),'4800')
+  await whole.getByRole('button',{name:'Clear'}).click()
+  assert.equal(await at('#amount').innerText(),'')
+  const cents = role('group','Cents')
+  for (const key of ['.','5','.']) await cents.getByRole('button',{name:key,exact:true}).click()
+  await logged('cents 0.,cents 0.5')
+
+  const table = role('table','Sales')
+  assert.deepEqual(await table.getByRole('rowheader').allInnerTexts(),['No. 1','No. 2','Total'])
+  assert.deepEqual(await table.getByRole('columnheader').allInnerTexts(),['Sticker','Sold'])
+  assert.equal(await css('.dp-table tbody tr:first-child td','textAlign'),'end')
+  await page.getByRole('status').filter({hasText:'Fetching'}).waitFor()
+  assert.equal(await at('.test-bones[aria-hidden=true] .dp-bone').count(),3)
+
+  await role('button','Receipt').click()
+  const drawer = role('dialog','Receipt')
+  await drawer.waitFor()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.test-receipt')).transform==='none')
+  const band = await drawer.evaluate(el=>{
+    const box = selector=>el.querySelector(selector).getBoundingClientRect()
+    return { width: el.clientWidth-box('.test-band').width, gap: box('.test-band').top-box('.dp-heading').bottom }
+  })
+  assert(Math.abs(band.width)<1 && Math.abs(band.gap)<1,'The band reaches both edges and joins the heading '+JSON.stringify(band))
+  assert.equal(await css('.dp-heading > .dp-band-body','backgroundColor'),'rgb(117, 232, 180)')
+  await drawer.getByRole('button',{name:'Remove'}).click()
+  await at('.test-remove').waitFor()
+  await page.waitForFunction(()=>document.activeElement?.id==='keep')
+  assert.equal(await at('.dp-shade').count(),2)
+  const covered = await at('.test-receipt').evaluate(el=>{
+    const box = el.getBoundingClientRect()
+    return document.elementFromPoint(box.right-30,box.bottom-30).className.includes('dp-shade')
+  })
+  assert(covered,'The second shade covers the drawer below')
+  await page.keyboard.press('Escape')
+  await at('.test-remove').waitFor({state:'detached'})
+  assert(await drawer.isVisible())
+  await page.keyboard.press('Escape')
+  await drawer.waitFor({state:'detached'})
+}
+
 async function reference(shots) {
   const browser=await chromium.launch()
   try {
     const errors=[]
-    const p=await browser.newPage({colorScheme:'light',reducedMotion:'reduce'})
-    p.on('pageerror',error=>errors.push(error.message))
-    p.setDefaultTimeout(3000)
-    await p.goto(new URL('../dist/site/index.html',import.meta.url).href)
-    for(const width of [1280,390]) {
-      await p.setViewportSize({width,height:900})
+    async function visit(width) {
+      const p=await browser.newPage({viewport:{width,height:900},colorScheme:'light',reducedMotion:'reduce'})
+      p.on('pageerror',error=>errors.push(error.message))
+      p.setDefaultTimeout(5000)
+      await p.goto(new URL('../dist/site/index.html',import.meta.url).href)
       if(width===390) await p.getByRole('button',{name:'Dark mode'}).click()
       for(const entry of catalog) {
         const name=entry.exports[0]
@@ -266,12 +429,13 @@ async function reference(shots) {
         }
         assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),name+' preview at '+width)
         await dlg.getByRole('tab',{name:'Props',exact:true}).click()
-        assert.equal(await dlg.locator('tbody tr').count(),entry.props.length)
+        assert.equal(await dlg.locator('.prop-list tbody tr').count(),entry.props.length)
         assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),name+' props at '+width)
         await p.keyboard.press('Escape')
         await dlg.waitFor({state:'detached'})
       }
     }
+    await Promise.all([1280,390].map(visit))
     assert.deepEqual(errors,[])
   } finally { await browser.close() }
 }
