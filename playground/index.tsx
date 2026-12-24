@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowUpRight, Check, CodeXml, Copy, Moon, Search, Sun, X } from 'lucide-react'
 import { Button, Dialog, Tabs, Tooltip } from '@doodlepop-ui/react'
@@ -162,7 +162,7 @@ function Swatch({tone}:{tone:string}) {
   const {message, copy} = useCopy()
   const property = '--dp-'+tone
   const color=getComputedStyle(document.documentElement).getPropertyValue(property).trim()
-  return <button className="swatch" onClick={()=>copy('var('+property+')')} style={{background:color,color:tone==='ink'?'var(--dp-paper)':'var(--dp-ink)'}}>
+  return <button className="swatch" onClick={()=>copy('var('+property+')')} style={{colorScheme:'light',background:color,color:tone==='ink'?'var(--dp-paper)':'var(--dp-ink)'}}>
     <span className="row">{tone}<Copy size={20}/></span>
     <code>{message||color.toUpperCase()}</code>
     <span>{property}</span>
@@ -179,6 +179,8 @@ function App() {
     syncTheme()
     return ()=>systemTheme.removeEventListener('change',syncTheme)
   },[systemTheme])
+  // Overlays mount under body, outside .site.
+  useLayoutEffect(()=>{ document.documentElement.style.colorScheme = dark?'dark':'light' },[dark])
   useEffect(()=>{
     function syncPage() { setPage(pageName()); window.scrollTo(0,0) }
     window.addEventListener('hashchange',syncPage)

@@ -33,8 +33,8 @@ export async function exercise(fixture, shots) {
       assert(await at('.dp-progress .dp-fill').evaluate(el=>el.offsetHeight>0))
       assert.equal(await css('.pink','backgroundColor'),'rgb(255, 150, 197)')
       assert.equal(await css('.dp-card .outside','color'),'rgb(255, 253, 246)')
-      assert.equal(await css('.dp-card .dp-field','color'),'rgb(255, 253, 246)')
-      assert.equal(await css('.dp-card .dp-box','color'),'rgb(23, 21, 26)')
+      assert.equal(await css('.samples .dp-card .dp-field','color'),'rgb(255, 253, 246)')
+      assert.equal(await css('.samples .dp-card .dp-box','color'),'rgb(23, 21, 26)')
       if (shots) await at('.samples').screenshot({path:shots+'/components-'+width+'.png'})
     }
     await page.setViewportSize({width:1000,height:930})
@@ -44,14 +44,26 @@ export async function exercise(fixture, shots) {
       const dark = colorScheme === 'dark'
       const ink = 'rgb(23, 21, 26)'
       const paper = 'rgb(255, 253, 246)'
+      const slate = 'rgb(48, 48, 48)'
       assert.equal(await css('.dp-progress','color'),dark ? paper : ink)
       assert.equal(await css('.dp-radios label:first-child','color'),dark ? paper : ink)
       assert.equal(await css('label[for="name"]','color'),dark ? paper : ink)
       assert.equal(await css('.dp-field:has(#name) .dp-error','color'),dark ? 'rgb(255, 150, 197)' : 'rgb(135, 0, 34)')
-      assert.equal(await css('#name','color'),ink)
+      assert.equal(await css('#name','color'),dark ? paper : ink)
+      assert.equal(await css('.dp-box:has(#name)','backgroundColor'),dark ? slate : paper)
+      assert.equal(await css('.dp-date:has(#due)','colorScheme'),'light dark')
       assert.equal(await css('.dp-card .outside','color'),paper)
       assert.equal(await css('[data-testid=static-row]','color'),dark ? paper : ink)
-      assert.equal(await css('#note','color'),ink)
+      assert.equal(await css('#note','color'),dark ? paper : ink)
+      assert.equal(await css('#painted','backgroundColor'),'rgb(255, 220, 57)')
+      for (const selector of ['#painted .dp-box','#fixed-light .dp-box']) {
+        assert.equal(await css(selector,'backgroundColor'),paper)
+        assert.equal(await css(selector,'borderTopColor'),ink)
+      }
+      assert.equal(await css('#painted .dp-field','color'),ink)
+      assert.equal(await css('#recolored .dp-box','borderTopColor'),'rgb(0, 128, 128)')
+      assert.match(await css('#recolored .dp-box','boxShadow'),/^rgb\(1, 2, 3\)/)
+      assert.equal(await css('#recolored .dp-button','color'),ink)
     }
     const active = ()=>at('.test-tab[aria-selected=true]').allTextContents()
     assert.deepEqual(await active(),['B'])

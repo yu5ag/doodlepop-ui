@@ -37,8 +37,9 @@ async function systemTheme(width, initial) {
       return { backgroundColor, color, colorScheme }
     })
     assert.equal(style.colorScheme, theme)
-    assert.equal(style.color, dark ? 'rgb(255, 250, 240)' : 'rgb(23, 21, 26)')
-    assert.equal(style.backgroundColor, dark ? 'rgb(37, 35, 48)' : 'rgb(255, 249, 237)')
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).colorScheme), theme, 'Overlays follow the page')
+    assert.equal(style.color, dark ? 'rgb(255, 253, 246)' : 'rgb(23, 21, 26)')
+    assert.equal(style.backgroundColor, dark ? 'rgb(28, 28, 30)' : 'rgb(255, 249, 237)')
   }
   async function changeSystem(colorScheme) {
     await page.emulateMedia({ colorScheme })

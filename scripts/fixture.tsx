@@ -123,6 +123,13 @@ function Fixture() {
         popupProps={{className:'test-menu'}} items={items}/>
       <output id="open">{String(open)}</output>
     </div>
+    <section>
+      <Card id="painted" tone="lemon"><TextField label="On paint"/></Card>
+      <div id="fixed-light" style={{colorScheme:'light'}}><TextField label="Fixed light"/></div>
+      <div id="recolored" style={{'--dp-on-paper':'#008080','--dp-shadow-color':'#010203'} as React.CSSProperties}>
+        <TextField label="Recolored"/><Button>Paint</Button>
+      </div>
+    </section>
     <Additions/>
   </main>
 }
