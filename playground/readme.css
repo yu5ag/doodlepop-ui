@@ -18,6 +18,12 @@ body { color: var(--dp-ink); }
 .cover-click { top: 272px; left: 101px; transform: rotate(-10deg) scale(1.18); }
 .cover-click .click-me { background: var(--dp-pink); font-family:var(--dp-display); font-weight: 600; font-size: 24px; }
 .cover-switch { top: 274px; right: 123px; transform: rotate(10deg) scale(1.4); }
+.social { width: 1280px; height: 640px; border: 0; border-radius: 0; }
+.social .poster { inset: 0; width: 1280px; }
+.social .ground { transform: translateY(68px); }
+.social .parade { width: 680px; left: 300px; bottom: 6px; }
+.social .cover-click { top: 356px; left: 112px; transform: rotate(-10deg) scale(1.36); }
+.social .cover-switch { top: 356px; right: 126px; transform: rotate(10deg) scale(1.6); }
 .jump { display: flex; width: fit-content; padding: 4px 8px 8px 4px; }
 .jump .dp-button { min-height: 42px; padding: 8px 16px; font-size: 16px; --dp-line: 2px; --dp-shadow: 3px; }
 .sample-sheet { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; padding: 2px 8px 8px 2px; }

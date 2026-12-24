@@ -63,7 +63,8 @@ try {
     })
     const name = await section.getAttribute('data-image')
     const path = directory + '/' + name + '.png'
-    await section.screenshot({ path, omitBackground: true, animations: 'disabled' })
+    const scale = await section.getAttribute('data-scale') || 'device'
+    await section.screenshot({ path, scale, omitBackground: true, animations: 'disabled' })
     if (name === 'playground') await recordPlayground(section)
     console.log(path)
   }
