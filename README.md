@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong>34 components · 8 colors · 6 examples</strong><br>
+  <strong>42 components · 8 colors · 6 examples</strong><br>
   <a href="https://yu5ag.github.io/doodlepop-ui/">Live playground</a> · <a href="#use-the-react-package">React 19</a> · Base UI · <a href="#copy-source-with-shadcn">shadcn</a> · <a href="#look-up-components-with-mcp">MCP</a> · <a href="LICENSE">MIT</a>
 </p>
 
@@ -64,12 +64,12 @@ Browse the [component source](packages/react/src) or the [gallery examples](play
 
 | Category | Components |
 | --- | --- |
-| Navigation | BottomNav, SideMenu, Drawer, DropdownMenu, Pagination |
+| Navigation | BottomNav, SideMenu, Drawer, DropdownMenu, Pagination, Stepper |
 | Actions | Button, IconButton, Fab, Toggle |
-| Inputs | Switch, Slider, Checkbox, TextField, TextArea, NumberField, DateField, Select, RadioGroup, SegmentedControl, SearchField, PasswordField |
-| Display | Avatar, Badge, Card, ListRow, StatCard |
-| Feedback | Progress, Dialog, Tooltip, Alert, ToastProvider, EmptyState |
-| Layout | Tabs, Accordion |
+| Inputs | Switch, Slider, Checkbox, TextField, TextArea, NumberField, DateField, Select, RadioGroup, SegmentedControl, SearchField, PasswordField, SortableList, Keypad |
+| Display | Avatar, Badge, Card, ListRow, StatCard, Table |
+| Feedback | Progress, Dialog, Tooltip, Alert, ToastProvider, EmptyState, Spinner, Skeleton |
+| Layout | Tabs, Accordion, Band, FieldRow |
 
 ## Use the React package
 
@@ -126,7 +126,13 @@ The gallery follows your system theme while the page is open. Use the moon or su
 </p>
 </details>
 
-In your app, set `color-scheme: light dark` on the page or container that follows the system. Labels and validation messages on transparent controls adapt to that surface in browsers that support `light-dark()`. Set `color-scheme: light` on a fixed light panel or `dark` on a fixed dark one. Doodlepop keeps its painted cards and buttons colorful in both modes.
+In your app, set `color-scheme: light dark` on `html` to follow the system. Setting it there also reaches dialogs, menus and other overlays, which mount under the document body. Use `light` or `dark` to fix the page or a single section to one scheme.
+
+```css
+html { color-scheme: light dark; }
+```
+
+In the dark scheme, fields, menus, dialogs and `paper` cards turn from paper to slate, with light outlines and black shadows. Buttons, badges and cards in the six colors keep their paint and their dark text, and a painted card also keeps the fields inside it light. Browsers without `light-dark()` support show the light surfaces.
 
 After importing the stylesheet, override variables on `:root` for the whole app or on a container for one section.
 
@@ -140,10 +146,18 @@ After importing the stylesheet, override variables on `:root` for the whole app 
 
 | Customize | Variables |
 | --- | --- |
-| Palette | --dp-lemon, --dp-pink, --dp-mint, --dp-sky, --dp-lilac, --dp-peach, --dp-paper, --dp-ink |
+| Palette | --dp-lemon, --dp-pink, --dp-mint, --dp-sky, --dp-lilac, --dp-peach |
+| Neutral surfaces | --dp-paper in the light scheme, --dp-slate in the dark one |
+| Text and outlines | --dp-ink on paint, --dp-on-paper on neutral surfaces, --dp-muted for placeholders |
 | Type | --dp-font, --dp-display, --dp-stat-size |
-| Outlines, shadows and corners | --dp-line, --dp-shadow, --dp-radius |
-| Focus and stacking | --dp-focus, --dp-overlay-z, --dp-float-z |
+| Outlines, shadows and corners | --dp-line, --dp-divider, --dp-shadow, --dp-shadow-color, --dp-radius |
+| Messages and focus | --dp-danger, --dp-invalid, --dp-focus |
+| Overlays | --dp-veil, --dp-overlay-z, --dp-float-z |
+| Fixed Fab | --dp-fab-bottom, --dp-fab-side |
+
+Without `--dp-on-paper`, neutral surfaces use `--dp-ink` in the light scheme and `--dp-paper` in the dark one. To match your own elements, read `--dp-surface`, `--dp-outline`, `--dp-border` and `--dp-lift` from `:root`. They follow the scheme, so change the variables above instead of these.
+
+DynaPuff, the display font, has digits of different widths. Use `--dp-font` for amounts that line up in a column, as Table does.
 
 Include units such as px or rem for lengths. Portals mount under the document body by default. Pass a themed container ref to `portalContainer` to keep an overlay within a local theme. Motion respects `prefers-reduced-motion`.
 
@@ -156,16 +170,18 @@ Every component accepts `className`, `style`, `id`, `ref` and native attributes 
 | TextField, TextArea, DateField, PasswordField, SearchField | Wrapper for className, input for style, ref and id | rootProps, inputProps |
 | Switch, Checkbox | Interactive control, with id on the form input | rootProps for the label, inputRef for the form input |
 | NumberField | Root, with id on the input | inputProps.ref for the editable field, inputRef for the form input |
-| Select | Trigger | triggerProps, popupProps, portalContainer |
+| Select | Trigger | rootProps for the label and error, triggerProps, popupProps, portalContainer |
 | Dialog, Drawer | Popup | popupProps, backdropProps, portalContainer, initialFocus, finalFocus |
 | Tooltip, DropdownMenu | Popup | popupProps, portalContainer |
 | ToastProvider | Viewport | portalContainer, side, align |
+| Table | table | rootProps for the frame |
+| Stepper | Group | valueProps |
 | ListRow | The link, button or div it renders | leading, trailing |
 | Tabs | Root | listProps, tabProps, panelProps |
 | Accordion | Root | triggerProps, panelProps |
 | Slider, Progress | Root | indicatorProps, formatValue, hideValue. Slider also supports thumbProps. |
 | StatCard | Card | valueProps, --dp-stat-size |
-| SideMenu, BottomNav | nav | labelVisibility, itemClassName, renderLink |
+| SideMenu, BottomNav | nav | labelVisibility, itemClassName, renderLink. SideMenu also supports portalContainer. |
 
 When props reach the same element, class names combine and styles merge shallowly. Element-specific handlers run first. Element-specific values take precedence for ordinary attributes. Keep state and open flags on the top-level component.
 
@@ -190,6 +206,41 @@ export function Settings() {
 - **Tabs** accepts `string | null` for value, defaultValue and the argument to onValueChange. Handle null when every tab is disabled or the list is empty. Uncontrolled tabs can return to the first enabled tab when items reappear. An explicit null keeps the selection empty.
 - **Uncontrolled navigation** follows the first enabled item if the current item disappears. For links, use your router to supply the current value. **Pagination** clamps an uncontrolled page when the count drops and keeps that page when the count grows again.
 - **shadcn** helpers now use a `doodlepop-` prefix. Review local edits before updating the copied components and their stylesheet together.
+
+### Labels and errors
+
+Text fields always show their label. Select and NumberField keep it for assistive technology only until you pass `hideLabel={false}`. Every field accepts `error`. Pass an empty string while there is nothing to report, so Select keeps its place in the page when a message appears.
+
+```tsx
+import { FieldRow, Select } from '@doodlepop-ui/react'
+import { ShoppingBag } from 'lucide-react'
+
+export function ShopField({ error = '' }: { error?: string }) {
+  return <FieldRow icon={<ShoppingBag />} tone="pink">
+    <Select label="Shop" hideLabel={false} error={error} items={[
+      { value: 'bakery', label: 'Bakery', tone: 'peach' },
+      { value: 'market', label: 'Market', tone: 'mint' },
+    ]} />
+  </FieldRow>
+}
+```
+
+### Painted dialogs
+
+`tone` paints the heading of a Dialog or Drawer and tints the surface below it. A Band as the first child continues the heading and ends in the same wave.
+
+```tsx
+import { Band, Button, Drawer, TextField } from '@doodlepop-ui/react'
+
+export function Expense() {
+  return <Drawer title="Groceries" tone="mint" trigger={<Button>Open</Button>}>
+    <Band>Total $48</Band>
+    <TextField label="Note" />
+  </Drawer>
+}
+```
+
+A Band reaches the edges of the popup it sits in. Set `--dp-bleed: 0px` on a padded box inside the popup to keep a Band within that box.
 
 ### Toasts
 
@@ -264,6 +315,14 @@ export function Store() {
   .store-sidebar { display: none; }
   .store-dock { display: flex; position: sticky; bottom: env(safe-area-inset-bottom, 0px); }
 }
+```
+
+For a sidebar that folds into a rail of icons, give every item an icon and set `labelVisibility="fit"`. The menu hides its labels while it is narrow and shows each one as a tooltip, so a width in your stylesheet is all it takes. A fixed Fab can move above the dock with `--dp-fab-bottom`, and `extended="md"` shows its label from 768 pixels up.
+
+```css
+.store-sidebar { width: 220px; }
+@media (max-width: 1100px) { .store-sidebar { width: 72px; } }
+@media (max-width: 880px) { :root { --dp-fab-bottom: 96px; } }
 ```
 
 ## Copy source with shadcn
