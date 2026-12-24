@@ -26,6 +26,44 @@ async function open(width, colorScheme) {
   return page
 }
 
+async function systemTheme(width, initial) {
+  const page = await open(width, initial)
+  const opposite = initial === 'dark' ? 'light' : 'dark'
+  async function expectTheme(theme) {
+    const dark = theme === 'dark'
+    await page.getByRole('button', { name: dark ? 'Light mode' : 'Dark mode', exact: true }).waitFor()
+    const style = await page.locator('.site').evaluate(el => {
+      const { backgroundColor, color, colorScheme } = getComputedStyle(el)
+      return { backgroundColor, color, colorScheme }
+    })
+    assert.equal(style.colorScheme, theme)
+    assert.equal(style.color, dark ? 'rgb(255, 250, 240)' : 'rgb(23, 21, 26)')
+    assert.equal(style.backgroundColor, dark ? 'rgb(37, 35, 48)' : 'rgb(255, 249, 237)')
+  }
+  async function changeSystem(colorScheme) {
+    await page.emulateMedia({ colorScheme })
+    await expectTheme(colorScheme)
+  }
+  await expectTheme(initial)
+  const search = page.getByRole('searchbox', { name: 'Search components' })
+  await search.fill('Switch')
+  await changeSystem(opposite)
+  await changeSystem(initial)
+  assert.equal(await search.inputValue(), 'Switch')
+  assert(await search.evaluate(el => el === document.activeElement))
+  await page.locator('.theme').click()
+  await expectTheme(opposite)
+  await page.getByRole('link', { name: 'Colors' }).click()
+  await expectTheme(opposite)
+  await changeSystem(opposite)
+  await changeSystem(initial)
+  await page.getByRole('link', { name: 'Examples' }).click()
+  await page.getByRole('tab', { name: 'Login' }).click()
+  await changeSystem(opposite)
+  await page.getByRole('tabpanel', { name: 'Login' }).waitFor()
+  await page.close()
+}
+
 async function navigation() {
   const page = await open(390, 'light')
   async function check(view, name) {
@@ -158,8 +196,9 @@ async function interactions(p) {
   await modal.waitFor({state:'detached'})
   await drawer.getByRole('button',{name:'Profile'}).waitFor()
   await button('Options').press('Enter')
-  await p.getByRole('menuitem',{name:'Save'}).waitFor()
+  await p.getByRole('menuitem',{name:'Save'}).and(p.locator(':focus')).waitFor()
   await p.keyboard.press('End')
+  await p.getByRole('menuitem',{name:'Send'}).and(p.locator(':focus')).waitFor()
   await p.keyboard.press('Enter')
   await button('Sent').waitFor()
   await button('1').click()
@@ -277,6 +316,8 @@ async function examples(p) {
 }
 
 try {
+  await systemTheme(1280, 'light')
+  await systemTheme(390, 'dark')
   await navigation()
   const desktop = await open(1280, 'light')
   await interactions(desktop)

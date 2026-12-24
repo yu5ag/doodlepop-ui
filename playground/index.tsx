@@ -171,7 +171,14 @@ function Swatch({tone}:{tone:string}) {
 
 function App() {
   const [page,setPage]=useState(pageName)
-  const [dark,setDark]=useState(()=>matchMedia('(prefers-color-scheme: dark)').matches)
+  const [systemTheme]=useState(()=>window.matchMedia('(prefers-color-scheme: dark)'))
+  const [dark,setDark]=useState(()=>systemTheme.matches)
+  useEffect(()=>{
+    function syncTheme() { setDark(systemTheme.matches) }
+    systemTheme.addEventListener('change',syncTheme)
+    syncTheme()
+    return ()=>systemTheme.removeEventListener('change',syncTheme)
+  },[systemTheme])
   useEffect(()=>{
     function syncPage() { setPage(pageName()); window.scrollTo(0,0) }
     window.addEventListener('hashchange',syncPage)
@@ -215,7 +222,7 @@ function App() {
         </a>)}
       </nav>
       <div className="header-actions">
-        <Tooltip content={themeLabel} side="bottom"><button className="theme" aria-label={themeLabel} onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button></Tooltip>
+        <Tooltip content={themeLabel} side="bottom"><button className="theme" aria-label={themeLabel} onClick={()=>setDark(current=>!current)}>{dark?<Sun/>:<Moon/>}</button></Tooltip>
         <Start/>
       </div>
     </div></header>

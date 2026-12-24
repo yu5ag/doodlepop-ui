@@ -25,6 +25,7 @@
   .order-line:hover,.contact:hover { background: #ffefb3; }
 }
 .screen {
+  color-scheme: light;
   color: var(--dp-ink);
   background: var(--dp-paper);
   border: 3px solid var(--dp-ink);
