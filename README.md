@@ -116,6 +116,16 @@ All six screens use local demo data. Use **Reset demo credentials** to restore t
 
 Open **Colors** or `dist/site/colors.html` and click a swatch to copy its CSS variable. The gallery, colors and examples work offline with JavaScript enabled.
 
+The gallery follows your system theme while the page is open. Use the moon or sun button to preview the other theme until the next system change or page reload. Switching themes keeps your filters and demo state intact.
+
+<details>
+<summary>See the gallery in dark and light mode</summary>
+<p>
+  <img src="docs/images/theme-desktop.png" width="74%" alt="Desktop gallery in dark mode with a sun button">
+  <img src="docs/images/theme-mobile.png" width="22%" alt="Mobile gallery in light mode with a moon button">
+</p>
+</details>
+
 After importing the stylesheet, override variables on `:root` for the whole app or on a container for one section.
 
 ```css

@@ -7,13 +7,14 @@ button:focus-visible,a:focus-visible { outline: 3px solid #4a53fd; outline-offse
 a { text-decoration: none; color: inherit; }
 svg { display: block; flex-shrink: 0; }
 .site {
+  color-scheme: light;
   --canvas: #fff9ed;
   --type: var(--dp-ink);
   background: var(--canvas);
   color: var(--type);
   min-height: 100dvh;
 }
-.site[data-theme="dark"] { --canvas: #252330; --type: #fffaf0; }
+.site[data-theme="dark"] { color-scheme: dark; --canvas: #252330; --type: #fffaf0; }
 .wrap { width: min(1200px, 90%); margin-inline: auto; }
 header { border-bottom: var(--dp-border); }
 .header-row { min-height: 84px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
