@@ -1,0 +1,203 @@
+{
+  "button": {
+    "description": "An action with a tactile press and a solid ink shadow.",
+    "example": "<Button tone=\"lemon\" shape=\"pill\">Click me!</Button>",
+    "target": "Native button attributes and ref. Use type=\"submit\" to submit a form.",
+    "defaults": {
+      "type": "button"
+    }
+  },
+  "switch": {
+    "description": "A two-state setting with a change of expression.",
+    "example": "<Switch label=\"Sound\" defaultChecked />",
+    "target": "The control receives native attributes and ref. The form input receives id and inputRef. Use rootProps for the label and tone for the checked track color.",
+    "defaults": {
+      "tone": "mint"
+    },
+    "controlled": "function Example() {\n  const [checked, setChecked] = useState(true)\n  return <Switch checked={checked} onCheckedChange={setChecked} label=\"Sound\" />\n}"
+  },
+  "avatar": {
+    "description": "Choose a cat, rabbit, frog or bear, or supply an image and a fallback.",
+    "example": "<Avatar name=\"Mochi\" portrait=\"cat\" tone=\"sky\" />",
+    "target": "Native attributes and ref reach the outer span. size is in pixels. Fallback order is custom node, portrait, initials."
+  },
+  "slider": {
+    "description": "Drag the star or use arrow keys to adjust a value.",
+    "example": "<Slider label=\"Volume\" defaultValue={65} />",
+    "target": "Native attributes and ref reach the root. formatValue supplies both the displayed and spoken value. Use indicatorProps and thumbProps for local styling.",
+    "defaults": {
+      "tone": "pink",
+      "min": "0",
+      "max": "100",
+      "step": "1"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState(65)\n  return <Slider value={value} onValueChange={setValue} label=\"Volume\" />\n}"
+  },
+  "badge": {
+    "description": "A small label for a status or category.",
+    "example": "<Badge tone=\"pink\">New!</Badge>",
+    "target": "Native span attributes and ref. Use tone to set the background."
+  },
+  "checkbox": {
+    "description": "A hand-drawn check mark for independent choices.",
+    "example": "<Checkbox label=\"Sketch an idea\" defaultChecked />",
+    "target": "The control receives native attributes and ref. The form input receives id and inputRef. Use rootProps for the label.",
+    "defaults": {
+      "tone": "lemon"
+    },
+    "controlled": "function Example() {\n  const [checked, setChecked] = useState(false)\n  return <Checkbox checked={checked} onCheckedChange={setChecked} label=\"Sketch an idea\" />\n}"
+  },
+  "text-field": {
+    "description": "A labeled text input with an optional leading icon and error message.",
+    "example": "<TextField label=\"Name\" placeholder=\"Your name\" />",
+    "target": "className and rootProps style the wrapper. style, ref, inputProps and input events reach the input. Use rootProps.style for layout.",
+    "defaults": {
+      "type": "text"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState('')\n  return <TextField value={value} onValueChange={setValue} label=\"Name\" placeholder=\"Your name\" />\n}"
+  },
+  "number-field": {
+    "description": "An editable count with increment and decrement buttons.",
+    "example": "<NumberField label=\"Copies\" min={1} defaultValue={2} />",
+    "target": "Native attributes and ref target the root. The editable input receives id and inputProps.ref. Use inputRef for the form input. Translate both stepper labels independently.",
+    "defaults": {
+      "step": "1",
+      "incrementLabel": "Increase + label",
+      "decrementLabel": "Decrease + label"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState<number | null>(2)\n  return <NumberField value={value} onValueChange={setValue} label=\"Copies\" min={1} />\n}"
+  },
+  "select": {
+    "description": "Choose one option from a popup list.",
+    "example": "<Select label=\"Flavor\" defaultValue=\"peach\" items={[\n  { label: \"Peach\", value: \"peach\" },\n  { label: \"Mint\", value: \"mint\" },\n]} />",
+    "target": "Native button attributes, triggerProps and ref reach the trigger. popupProps targets the list container. Use portalContainer for a scoped theme.",
+    "controlled": "function Example() {\n  const [value, setValue] = useState<string | null>('peach')\n  return <Select value={value} onValueChange={setValue} label=\"Flavor\" items={[\n    { label: \"Peach\", value: \"peach\" },\n    { label: \"Mint\", value: \"mint\" },\n  ]} />\n}"
+  },
+  "toggle": {
+    "description": "An action that stays pressed until you switch it off.",
+    "example": "<Toggle label=\"Favorite\">Favorite</Toggle>",
+    "target": "Native button attributes and ref. tone applies while pressed. Use label for an accessible name when showing an icon.",
+    "controlled": "function Example() {\n  const [pressed, setPressed] = useState(false)\n  return <Toggle pressed={pressed} onPressedChange={setPressed} label=\"Favorite\">Favorite</Toggle>\n}"
+  },
+  "progress": {
+    "description": "Show completion as a percentage, or use null while the total is unknown.",
+    "example": "<Progress label=\"Uploading\" value={72} />",
+    "target": "Native attributes and ref reach the root. Pass null for indeterminate progress. formatValue supplies the visible and spoken value.",
+    "defaults": {
+      "min": "0",
+      "max": "100"
+    }
+  },
+  "radio-group": {
+    "description": "Select a single item in a group with arrow keys.",
+    "example": "<RadioGroup label=\"Size\" defaultValue=\"s\" items={[\n  { label: \"Small\", value: \"s\" },\n  { label: \"Large\", value: \"l\" },\n]} />",
+    "target": "Native attributes and ref reach the group. orientation sets the layout. The group label is available to assistive technology.",
+    "defaults": {
+      "tone": "pink"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState('s')\n  return <RadioGroup value={value} onValueChange={setValue} label=\"Size\" items={[\n    { label: \"Small\", value: \"s\" },\n    { label: \"Large\", value: \"l\" },\n  ]} />\n}"
+  },
+  "dialog": {
+    "description": "A modal that manages focus and closes with Escape.",
+    "example": "<Dialog title=\"A little note\" trigger={<button type=\"button\">Open</button>}>\n  Your sketch is ready.\n</Dialog>",
+    "target": "Native props and ref reach the popup. popupProps merge with these, backdropProps target the shade. Use portalContainer for a scoped theme and initialFocus to pick the first control.",
+    "controlled": "function Example() {\n  const [open, setOpen] = useState(false)\n  return <Dialog open={open} onOpenChange={setOpen} title=\"A little note\" trigger={<button type=\"button\">Open</button>}>\n    Your sketch is ready.\n  </Dialog>\n}"
+  },
+  "tabs": {
+    "description": "Switch between related views with a keyboard-friendly tab list.",
+    "example": "<Tabs label=\"Studio\" items={[\n  { value: \"draw\", label: \"Draw\", content: \"Drawing\" },\n  { value: \"paint\", label: \"Paint\", content: \"Painting\" },\n]} />",
+    "target": "Native props and ref reach the root. listProps, tabProps and panelProps target the inner elements. value and onValueChange accept null for no active tab. Use keepMounted to preserve panel state.",
+    "defaults": {
+      "defaultValue": "first enabled or null"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState<string | null>('draw')\n  return <Tabs value={value} onValueChange={setValue} label=\"Studio\" items={[\n    { value: \"draw\", label: \"Draw\", content: \"Drawing\" },\n    { value: \"paint\", label: \"Paint\", content: \"Painting\" },\n  ]} />\n}"
+  },
+  "tooltip": {
+    "description": "A hint on hover or keyboard focus.",
+    "example": "<Tooltip content=\"Save a copy\">\n  <button type=\"button\">Duplicate</button>\n</Tooltip>",
+    "target": "Native attributes, ref and popupProps reach the tooltip. Delay is in milliseconds. Pass a single focusable child that forwards its ref.",
+    "controlled": "function Example() {\n  const [open, setOpen] = useState(false)\n  return <Tooltip open={open} onOpenChange={setOpen} content=\"Save a copy\">\n    <button type=\"button\">Duplicate</button>\n  </Tooltip>\n}"
+  },
+  "alert": {
+    "description": "An inline status update with a polite live region by default.",
+    "example": "<Alert tone=\"mint\">Changes saved!</Alert>",
+    "target": "Native div attributes and ref. Use role=\"alert\" for urgent messages.",
+    "defaults": {
+      "role": "status"
+    }
+  },
+  "accordion": {
+    "description": "Collapsible sections, with optional multiple selection.",
+    "example": "<Accordion items={[\n  { value: \"paper\", title: \"Paper size?\", content: \"A4\" },\n]} />",
+    "target": "Native attributes and ref reach the root. triggerProps and panelProps apply to every section. value is an array even in single mode.",
+    "controlled": "function Example() {\n  const [value, setValue] = useState<string[]>([])\n  return <Accordion value={value} onValueChange={setValue} items={[\n    { value: \"paper\", title: \"Paper size?\", content: \"A4\" },\n  ]} />\n}"
+  },
+  "card": {
+    "description": "A container with curved corners, a colored surface and an offset shadow.",
+    "example": "<Card tone=\"lilac\">My sticker collection</Card>",
+    "target": "Native div attributes and ref. Transparent fields inherit the card foreground. Use style to scope --dp-* variables."
+  },
+  "bottom-nav": {
+    "description": "A compact navigation bar with icons, badges and a highlighted destination. Place it at the bottom of your layout.",
+    "example": "<BottomNav label=\"Mobile\" items={[\n  { value: 'home', label: 'Home' },\n  { value: 'inbox', label: 'Inbox', badge: 3 },\n  { value: 'me', label: 'Profile' },\n]} />",
+    "target": "Native props and ref reach nav. Share value across menus. Uncontrolled selection follows the first enabled item if the active entry disappears. Pass value from your router when using links. In auto mode only the active icon shows its label. Text-only items always keep their label.",
+    "defaults": {
+      "labelVisibility": "auto",
+      "defaultValue": "first enabled"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState('home')\n  return <BottomNav value={value} onValueChange={setValue} label=\"Mobile\" items={[\n    { value: 'home', label: 'Home' },\n    { value: 'inbox', label: 'Inbox', badge: 3 },\n    { value: 'me', label: 'Profile' },\n  ]} />\n}"
+  },
+  "side-menu": {
+    "description": "A vertical menu for routes or views. Share items and a controlled value with BottomNav.",
+    "example": "<SideMenu label=\"Studio\" defaultValue=\"orders\" items={[\n  { value: 'home', label: 'Home' },\n  { value: 'orders', label: 'Orders', badge: 4 },\n  { value: 'reports', label: 'Reports', disabled: true },\n]} />",
+    "target": "Native props and ref reach nav. Share value across menus. Uncontrolled selection follows the first enabled item if the active entry disappears. Pass value from your router when using links. Auto mode keeps all labels visible.",
+    "defaults": {
+      "labelVisibility": "auto",
+      "defaultValue": "first enabled"
+    },
+    "controlled": "function Example() {\n  const [value, setValue] = useState('orders')\n  return <SideMenu value={value} onValueChange={setValue} label=\"Studio\" items={[\n    { value: 'home', label: 'Home' },\n    { value: 'orders', label: 'Orders', badge: 4 },\n    { value: 'reports', label: 'Reports', disabled: true },\n  ]} />\n}"
+  },
+  "drawer": {
+    "description": "A modal sheet that opens from the left, right or bottom and restores focus on close.",
+    "example": "<Drawer title=\"Basket\" trigger={<button type=\"button\">View basket</button>}>\n  Your basket is empty.\n</Drawer>",
+    "target": "Native props and ref reach the popup. popupProps merge with these, backdropProps target the shade. Use portalContainer for a scoped theme and initialFocus to pick the first control. Use style.width for side drawers and style.maxHeight for bottom sheets.",
+    "controlled": "function Example() {\n  const [open, setOpen] = useState(false)\n  return <Drawer open={open} onOpenChange={setOpen} title=\"Basket\" trigger={<button type=\"button\">View basket</button>}>\n    Your basket is empty.\n  </Drawer>\n}"
+  },
+  "dropdown-menu": {
+    "description": "A keyboard-friendly popup for contextual actions.",
+    "example": "<DropdownMenu trigger={<button type=\"button\">Actions</button>} items={[\n  { value: 'edit', label: 'Edit' },\n  { value: 'share', label: 'Share' },\n]} />",
+    "target": "Native attributes, ref and popupProps reach the menu surface. The trigger must forward its ref. onSelect receives the item value.",
+    "controlled": "function Example() {\n  const [open, setOpen] = useState(false)\n  return <DropdownMenu open={open} onOpenChange={setOpen} trigger={<button type=\"button\">Actions</button>} items={[\n    { value: 'edit', label: 'Edit' },\n    { value: 'share', label: 'Share' },\n  ]} />\n}"
+  },
+  "pagination": {
+    "description": "Navigate a one-based range of pages. Count is the total number of pages.",
+    "example": "<Pagination count={8} defaultPage={2} />",
+    "target": "Native attributes and ref reach nav. Pages start at one. If count shrinks, an uncontrolled page is clamped and stays there as count grows.",
+    "defaults": {
+      "visibleCount": "3"
+    },
+    "controlled": "function Example() {\n  const [page, setPage] = useState(2)\n  return <Pagination page={page} onPageChange={setPage} count={8} />\n}"
+  },
+  "search-field": {
+    "description": "A labeled search input with a clear button and Escape shortcut.",
+    "example": "<SearchField label=\"Search orders\" />",
+    "target": "className and rootProps style the wrapper. style, ref, inputProps and input events reach the input. Use rootProps.style for layout. Escape clears the query. Form reset restores defaultValue in uncontrolled mode.",
+    "controlled": "function Example() {\n  const [value, setValue] = useState('')\n  return <SearchField value={value} onValueChange={setValue} label=\"Search orders\" />\n}"
+  },
+  "password-field": {
+    "description": "A password input with a visibility toggle and an accessible error message.",
+    "example": "<PasswordField label=\"Password\" name=\"password\" required />",
+    "target": "className and rootProps style the wrapper. style, ref, inputProps and input events reach the input. Use rootProps.style for layout. Use autoComplete=\"new-password\" for sign-up.",
+    "controlled": "function Example() {\n  const [value, setValue] = useState('')\n  return <PasswordField value={value} onValueChange={setValue} label=\"Password\" name=\"password\" required />\n}"
+  },
+  "stat-card": {
+    "description": "A summary metric with an optional icon and comparison.",
+    "example": "<StatCard label=\"Orders\" value=\"126\" detail=\"+12% this week\" tone=\"mint\" />",
+    "target": "Native attributes and ref reach the card. valueProps targets the number. Set --dp-stat-size to adjust type size."
+  },
+  "empty-state": {
+    "description": "An empty view with room for an illustration and a next action.",
+    "example": "<EmptyState title=\"All caught up\" description=\"No unread messages.\" />",
+    "target": "Native attributes and ref reach the wrapper. Use action for a button or link."
+  }
+}

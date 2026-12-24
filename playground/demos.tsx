@@ -1,0 +1,196 @@
+import { useState, type CSSProperties, type ComponentType } from 'react'
+import { BookmarkCheck, House, Inbox, Menu, MoreHorizontal, Send, ShoppingBag, User, Users } from 'lucide-react'
+import { BottomNav, Drawer, DropdownMenu, EmptyState, Pagination, PasswordField, SearchField, SideMenu, StatCard } from '@doodlepop-ui/react'
+import { AtSign, Bell, Bold, Bookmark, Check, CircleCheck, Heart, Italic, Plus, Sparkle, Star, Underline, X, Zap } from 'lucide-react'
+import { Accordion, Alert, Avatar, Badge, Button, Card, Checkbox, Dialog, NumberField, Progress, RadioGroup, Select, Slider, Switch, Tabs, TextField, Toggle, Tooltip } from '@doodlepop-ui/react'
+
+function ButtonDemo() {
+  const [taps, setTaps] = useState(0)
+  return <div className="click-demo">
+    <Button className="click-me" size="lg" tone="paper" shape="pill" onClick={() => setTaps(taps + 1)}>
+      <span aria-live="polite">{taps ? ['Again!', 'Yay!', 'Boom!', 'Pop!'][taps % 4] : 'Click me!'}</span>
+    </Button>
+    <svg className="click-lines" viewBox="0 0 46 40" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round">
+      <path d="M3 29l15 4M14 11l13 11M34 3l3 12" />
+    </svg>
+    <svg className="cursor" viewBox="0 0 50 54" aria-hidden="true" fill="var(--dp-ink)" stroke="var(--dp-ink)" strokeWidth="3.4" strokeLinejoin="round">
+      <path d="M6 6l10 39 8-11 11 15 8-6-12-15 14-4Z" transform="translate(2 2)" />
+      <path fill="#fff" d="M6 6l10 39 8-11 11 15 8-6-12-15 14-4Z" />
+    </svg>
+    {taps>0 && <div className="pop" key={taps} aria-hidden="true">
+      {Array.from({length:12},(_,i)=><i key={i} style={{'--angle':i*30+'deg'} as CSSProperties} />)}
+    </div>}
+  </div>
+}
+
+export function Friends() {
+  const [count, setCount] = useState(3)
+  return <div className="avatars">
+    {['Mochi','Mimi','Pip','Bean'].slice(0,count).map((name,i)=>
+      <Avatar name={name} key={name} tone={(['sky','pink','lemon','mint'] as const)[i]} size={68} portrait={(['cat','rabbit','frog','bear'] as const)[i]} />
+    )}
+    <Button shape="square" aria-label={count===3?'Add Bean':'Remove Bean'} className="add-friend"
+      tone="paper" onClick={()=>setCount(count===3?4:3)}>
+      {count===3?<Plus/>:<X/>}
+    </Button>
+  </div>
+}
+
+function Checks() {
+  return <div className="checklist">
+    <Checkbox label="Sketch ideas" defaultChecked />
+    <Checkbox label="Make it pop" />
+  </div>
+}
+
+function Reminder() {
+  const [on,setOn]=useState(false)
+  const label=on?'Mute alerts':'Enable alerts'
+  return <Tooltip content={label}>
+    <Button tone={on?'mint':'lilac'} aria-label={label} onClick={()=>setOn(!on)}>
+      <Bell size={20}/> {label}
+    </Button>
+  </Tooltip>
+}
+
+function Note() {
+  const [open,setOpen] = useState(false)
+  return <Dialog open={open} onOpenChange={setOpen} title="See you later?"
+    description="You can pick up right where you left off." trigger={<Button tone="paper">Open dialog</Button>}>
+    <Button onClick={()=>setOpen(false)}>Got it</Button>
+  </Dialog>
+}
+
+function Upload() {
+  const [value, setValue] = useState(64)
+  return <div className="progress-demo">
+    <Progress label={value===100?'Uploaded!':'Upload'} value={value} />
+    <Button size="sm" tone="paper" onClick={()=>setValue(value===100?0:Math.min(value+12,100))}>
+      {value===100?'Reset':'+12%'}
+    </Button>
+  </div>
+}
+
+function Notice() {
+  const [saved,setSaved]=useState(true)
+  if (!saved) return <Button tone="paper" onClick={()=>setSaved(true)}>Show alert</Button>
+  return <Alert tone="mint"><CircleCheck/> Changes saved!
+    <button className="plain" aria-label="Dismiss" onClick={()=>setSaved(false)}><X size={20}/></button>
+  </Alert>
+}
+
+function MiniCard() {
+  const [liked,setLiked]=useState(false)
+  return <Card className="mini">
+    <Avatar name="Mochi" tone="lemon" size={44} portrait="cat"/>
+    <span>Mochi</span>
+    <Toggle label="Like Mochi" pressed={liked} onPressedChange={setLiked}>
+      <Heart fill={liked?'currentColor':'none'}/>
+    </Toggle>
+  </Card>
+}
+
+export const flavors = [{label:'Strawberry',value:'berry'}, {label:'Vanilla',value:'vanilla'}, {label:'Matcha',value:'matcha'}]
+
+const routes = [
+  {value:'home',label:'Home',icon:<House/>},
+  {value:'inbox',label:'Inbox',icon:<Inbox/>,badge:3},
+  {value:'profile',label:'Profile',icon:<User/>},
+]
+
+function DrawerDemo() {
+  const [current,setCurrent] = useState('home')
+  const [open,setOpen] = useState(false)
+  return <Drawer side="left" title="My space" open={open} onOpenChange={setOpen}
+    trigger={<Button tone="paper"><Menu size={20}/> {routes.find(item=>item.value===current)?.label}</Button>}>
+    <SideMenu label="My space" items={routes} value={current} onValueChange={v=>{setCurrent(v);setOpen(false)}}/>
+  </Drawer>
+}
+
+function MenuDemo() {
+  const [action,setAction] = useState('Options')
+  return <DropdownMenu trigger={<Button tone="paper">{action} <MoreHorizontal/></Button>}
+    items={[{value:'Saved',label:'Save',icon:<BookmarkCheck size={20}/>},{value:'Sent',label:'Send',icon:<Send size={20}/>}]} onSelect={setAction}/>
+}
+
+export const demos: Record<string, {group:string; paint:string; View:ComponentType}> = {
+  button: {group:'Actions',paint:'butter',View:ButtonDemo},
+  switch: {group:'Inputs',paint:'purple',View:()=> <Switch label="Sound" defaultChecked hideLabel size="lg" />},
+  avatar: {group:'Display',paint:'rose',View:Friends},
+  slider: {group:'Inputs',paint:'green',View:()=> <Slider label="Volume" defaultValue={65} />},
+  badge: {group:'Display',paint:'blue',View:()=> <div className="stickers">
+    <Badge tone="lemon"><Sparkle fill="currentColor" size={16}/>New</Badge>
+    <Badge tone="pink"><Zap fill="currentColor" size={17}/>Hot</Badge>
+    <Badge tone="paper"><Star fill="var(--dp-lemon)" size={18}/>Pro</Badge>
+  </div>},
+  checkbox: {group:'Inputs',paint:'orange',View:Checks},
+  'text-field': {group:'Inputs',paint:'rose',View:()=> <TextField label="Email" type="email" icon={<AtSign size={20}/>} placeholder="you@example.com" />},
+  'number-field': {group:'Inputs',paint:'butter',View:()=> <NumberField label="Copies" min={0} max={99} defaultValue={3}/>},
+  select: {group:'Inputs',paint:'green',View:()=> <Select items={flavors} label="Flavor" defaultValue="berry"/>},
+  toggle: {group:'Actions',paint:'blue',View:()=> <div className="row">
+    <Toggle label="Bold" defaultPressed><Bold/></Toggle><Toggle label="Italic" tone="lemon"><Italic/></Toggle>
+    <Toggle label="Underline" tone="mint"><Underline/></Toggle>
+  </div>},
+  progress: {group:'Feedback',paint:'orange',View:Upload},
+  'radio-group': {group:'Inputs',paint:'purple',View:()=> <RadioGroup label="Size" defaultValue="small"
+    items={[{value:'small',label:'Small'},{value:'large',label:'Large'}]}/>},
+  dialog: {group:'Feedback',paint:'green',View:Note},
+  tabs: {group:'Layout',paint:'rose',View:()=> <Tabs label="Collection" items={[
+    {value:'stars',label:'Stars',content:<span className="row"><Star/>12 stars</span>},
+    {value:'saved',label:'Saved',content:<span className="row"><Bookmark/>8 saved</span>}
+  ]}/>},
+  tooltip: {group:'Feedback',paint:'butter',View:Reminder},
+  alert: {group:'Feedback',paint:'purple',View:Notice},
+  accordion: {group:'Layout',paint:'orange',View:()=> <Accordion items={[
+    {value:'a',title:'Which framework?',content:'React 19 and Base UI.'},
+    {value:'b',title:'How do I theme it?',content:'Override the --dp-* variables in your stylesheet.'}
+  ]}/>},
+  card: {group:'Layout',paint:'blue',View:MiniCard},
+  'bottom-nav': {group:'Navigation',paint:'orange',View:()=> <BottomNav label="Mobile" items={routes}/>},
+  'side-menu': {group:'Navigation',paint:'green',View:()=> <SideMenu label="Sidebar" items={routes}/>},
+  drawer: {group:'Navigation',paint:'butter',View:DrawerDemo},
+  'dropdown-menu': {group:'Navigation',paint:'rose',View:MenuDemo},
+  pagination: {group:'Navigation',paint:'purple',View:()=> <Pagination count={9} defaultPage={2}/>},
+  'search-field': {group:'Inputs',paint:'orange',View:()=> <SearchField label="Search orders"/>},
+  'password-field': {group:'Inputs',paint:'butter',View:()=> <PasswordField label="Password" autoComplete="off" defaultValue="sticker"/>},
+  'stat-card': {group:'Display',paint:'blue',View:()=> <StatCard icon={<Users size={20}/>} label="Members" value="1,248" tone="mint" detail="+16% this month"/>},
+  'empty-state': {group:'Feedback',paint:'green',View:()=> <EmptyState title="Your bag is empty" icon={<ShoppingBag size={36}/>}/>},
+}
+
+export function Picnic() {
+  const [title, setTitle] = useState('Pack a picnic')
+  const [tasks, setTasks] = useState(['Make sandwiches','Pick up fruit','Bring a blanket'])
+  const [done,setDone] = useState([true,false,false])
+  const [task,setTask] = useState('')
+  const [sound,setSound] = useState(true)
+  const [joined,setJoined] = useState(false)
+  return <section className="examples">
+    <Card tone="lemon" className="recipe">
+      <Badge tone="paper">Checklist</Badge>
+      <h2>{title || 'My list'}</h2>
+      <Progress label="Ready to go" value={done.filter(Boolean).length} max={tasks.length} />
+      <div className="checklist">
+        {tasks.map((t,i)=><Checkbox key={i} label={t} checked={done[i]} onCheckedChange={value=>setDone(done.map((d,j)=>i===j?value:d))}/>)}
+      </div>
+      <form className="add-task" onSubmit={e=>{
+        e.preventDefault()
+        if (!task.trim()) return
+        setTasks([...tasks,task.trim()])
+        setDone([...done,false])
+        setTask('')
+      }}>
+        <TextField label="New task" value={task} onValueChange={setTask} maxLength={64} placeholder="Bring lemonade"/>
+        <Button type="submit" shape="square" disabled={!task.trim()} tone="mint" aria-label="Add task"><Plus/></Button>
+      </form>
+    </Card>
+    <Card tone="lilac" className="recipe">
+      <Badge tone="paper">Settings</Badge>
+      <h2>Picnic club</h2>
+      <Friends/>
+      <TextField label="Checklist title" maxLength={36} value={title} onValueChange={setTitle}/>
+      <Switch label="Sound" checked={sound} onCheckedChange={setSound} />
+      <Slider label="Volume" defaultValue={60} disabled={!sound} />
+      <Button tone={joined?'paper':'mint'} onClick={()=>setJoined(!joined)}>{joined?<><Check/>Joined</>:'Join the club'}</Button>
+    </Card>
+  </section>
+}

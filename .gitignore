@@ -1,0 +1,4 @@
+node_modules/
+dist/
+packages/mcp/catalog.json
+*.tgz

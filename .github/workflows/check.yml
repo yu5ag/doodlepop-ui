@@ -1,0 +1,60 @@
+name: Library checks
+
+on:
+  push:
+    branches: [rc, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22.23.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 11.17.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm pack:all
+      - run: pnpm test:browser
+      - run: pnpm test:api
+      - run: pnpm test:consumer
+      - run: pnpm release:pack
+        env:
+          SITE_ORIGIN: https://ui.example.test/library
+          REPOSITORY_URL: https://git.example.test/owner/library.git
+
+  promote:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/rc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency: doodlepop-promote-rc
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22.23.1
+      - name: Merge the checked release into main
+        run: node scripts/pipeline.mjs promote
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+          REPOSITORY_URL: ${{ vars.REPOSITORY_URL || format('{0}/{1}.git', github.server_url, github.repository) }}

@@ -1,0 +1,24 @@
+{
+  "name": "@doodlepop-ui/mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "doodlepop-ui-mcp": "./server.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "catalog.json"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.0.0"
+  },
+  "license": "MIT",
+  "description": "Local stdio server for Doodlepop UI props, examples, types and shadcn registry links.",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

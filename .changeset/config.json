@@ -1,0 +1,15 @@
+{
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [
+    [
+      "@doodlepop-ui/react",
+      "@doodlepop-ui/mcp"
+    ]
+  ],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "rc",
+  "updateInternalDependencies": "patch",
+  "ignore": []
+}
