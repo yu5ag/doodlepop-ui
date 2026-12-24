@@ -32,6 +32,7 @@ export function Preferences() {
 - Select forwards native props to the trigger. Use triggerProps and popupProps for more control. The other overlays forward native props to the popup. Pass portalContainer to use a local theme.
 - Use value with onValueChange or defaultValue for uncontrolled state. Tabs and Select can report null. Use checked for checkboxes and switches, pressed for toggles, and open for overlays.
 - The stylesheet includes the component fonts. Override --dp-ink, --dp-paper, --dp-lemon, --dp-pink, --dp-mint, --dp-sky, --dp-lilac, --dp-peach, --dp-line, --dp-shadow, --dp-radius, --dp-font and --dp-display on a container. Use length units for size tokens.
+- Set `color-scheme: light dark` on a surface that follows the system. Browsers with `light-dark()` support update transparent controls and validation messages as the scheme changes. Fixed light or dark surfaces can set `color-scheme: light` or `color-scheme: dark`. Override `--dp-text` and `--dp-error-text` to choose specific colors.
 
 The package exports ESM, TypeScript declarations, and styles.css. Use the companion @doodlepop-ui/mcp server to look up types, defaults, examples and shadcn items.
 

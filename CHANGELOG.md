@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.1
+
+Package notes for [react](packages/react/CHANGELOG.md#011) and [mcp](packages/mcp/CHANGELOG.md#011).
+
 ## 0.1.0
 
 - Released 27 React components, eight colors and six interactive examples.
