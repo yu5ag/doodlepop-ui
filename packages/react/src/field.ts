@@ -12,6 +12,14 @@ export type FieldProps = ElementProps<'input', 'size'> & {
   inputProps?: SlotProps<'input', 'type' | 'disabled' | 'readOnly' | 'required' | 'name'>
 }
 
+type FrameOptions = {
+  id: string | undefined
+  className: string | undefined
+  rootProps: ElementProps<'div'> | undefined
+  error: string | undefined
+  descriptions: readonly (string | undefined)[]
+}
+
 type FieldParts = {
   root: ElementProps<'div'>
   input: ElementProps<'input'> & Pick<FieldProps, 'onValueChange'>
@@ -21,16 +29,25 @@ type FieldParts = {
   errorId: string
 }
 
-export function useField({ error, label, className = '', rootProps, inputProps, onValueChange, ...props }: FieldProps): FieldParts {
+export function useFieldFrame({ id, className, rootProps, error, descriptions }: FrameOptions) {
   const uid = useId()
-  const input = mergeProps<'input'>(props, inputProps)
-  const id = input.id ?? uid
   const errorId = uid + '-error'
-  const descriptions = [props['aria-describedby'], inputProps?.['aria-describedby'], error && errorId]
-    .filter(Boolean).join(' ') || undefined
+  const root: ElementProps<'div'> = {
+    ...rootProps, className: ['dp-field', className, rootProps?.className].filter(Boolean).join(' '),
+  }
+  const describedBy = [...descriptions, error && errorId].filter(Boolean).join(' ') || undefined
+  return { root, id: id ?? uid, errorId, describedBy }
+}
+
+export function useField({ error, label, className, rootProps, inputProps, onValueChange, ...props }: FieldProps): FieldParts {
+  const input = mergeProps<'input'>(props, inputProps)
+  const { root, id, errorId, describedBy } = useFieldFrame({
+    id: input.id, className, rootProps, error,
+    descriptions: [props['aria-describedby'], inputProps?.['aria-describedby']],
+  })
   return {
-    root: { ...rootProps, className: ['dp-field', className, rootProps?.className].filter(Boolean).join(' ') },
-    input: { ...input, id, ...(onValueChange && { onValueChange }), 'aria-invalid': error ? true : input['aria-invalid'], 'aria-describedby': descriptions },
+    root,
+    input: { ...input, id, ...(onValueChange && { onValueChange }), 'aria-invalid': error ? true : input['aria-invalid'], 'aria-describedby': describedBy },
     label, id, error, errorId,
   }
 }

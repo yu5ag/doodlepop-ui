@@ -1,8 +1,9 @@
 import { createRoot } from 'react-dom/client'
 import { useRef, useState } from 'react'
 import {
-  Accordion, BottomNav, Button, Card, Checkbox, Dialog, Drawer, DropdownMenu, NumberField, Pagination,
-  PasswordField, Progress, RadioGroup, SearchField, Select, SideMenu, Slider, Switch, Tabs, TextField,
+  Accordion, BottomNav, Button, Card, Checkbox, DateField, Dialog, Drawer, DropdownMenu, Fab, IconButton, ListRow,
+  NumberField, Pagination, PasswordField, Progress, RadioGroup, SearchField, SegmentedControl, Select, SideMenu, Slider,
+  Switch, Tabs, TextArea, TextField, ToastProvider, useToast,
 } from '@doodlepop-ui/react'
 import '@doodlepop-ui/react/styles.css'
 
@@ -10,6 +11,53 @@ const items = [{value:'a',label:'A',content:'Page A'}, {value:'b',label:'B',cont
 const firstDisabled = [{value:'a',label:'A',content:'Page A',disabled:true},items[1]!]
 const empty: typeof items = []
 const lists = { Both:items, FirstDisabled:firstDisabled, Disabled:items.map(i=>({...i,disabled:true})), Aonly:items.slice(0,1), Empty:empty }
+
+function ToastControls({log}:{log:(event:string)=>void}) {
+  const toast = useToast()
+  const upload = ()=>toast.add({id:'upload',title:'Uploading',description:'2 files',icon:<svg id="toast-icon" width="24" height="24"/>,tone:'sky',timeout:0,onClose:()=>log('closed')})
+  return <div>
+    <button onClick={upload}>Upload</button>
+    <button onClick={()=>toast.update('upload',{title:'Uploaded',action:{label:'Undo',onClick:()=>log('undo')}})}>Finish</button>
+    <button onClick={()=>toast.add({title:'Brief',timeout:200})}>Brief</button>
+    <button onClick={()=>toast.add({title:'Offline',priority:'high',tone:'ink',timeout:0})}>Urgent</button>
+    <button onClick={()=>toast.close()}>Clear toasts</button>
+  </div>
+}
+
+function Additions() {
+  const [log,setLog] = useState<string[]>([])
+  const [options,setOptions] = useState(items)
+  const viewport = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLElement>(null)
+  const add = (event:string)=>setLog(previous=>previous.concat(event))
+  return <section id="additions">
+    <ToastProvider ref={viewport} className="test-toasts" side="top" align="end" closeLabel="Hide">
+      <ToastControls log={add}/>
+      <Dialog title="Share" trigger={<Button>Share</Button>}><ToastControls log={add}/></Dialog>
+    </ToastProvider>
+    <SegmentedControl label="View" items={options.map(i=>({...i,icon:<svg width="20" height="20"/>}))} hideLabels onValueChange={v=>add('view '+v)} className="test-segments"/>
+    <button onClick={()=>setOptions(items.slice(1))}>Drop A</button>
+    <SegmentedControl label="Controlled view" items={items} value="a" tone="ink"/>
+    <div>
+      <ListRow title="Static" trailing={<Switch label="Row switch" hideLabel/>} data-testid="static-row"/>
+      <ListRow title="Link" description="Opens a page" href="#row" ref={row} className="test-row" chevron/>
+      <ListRow title="Unavailable" href="#nowhere" disabled/>
+      <Dialog title="Row details" trigger={<ListRow title="Details" selected tone="mint"/>}>Row content</Dialog>
+    </div>
+    <form id="dates" onSubmit={e=>e.preventDefault()}>
+      <DateField label="Due" name="due" id="due" defaultValue="2027-01-15" min="2027-01-01" error="Pick a weekday"
+        aria-describedby="hint" onValueChange={v=>add('due '+v)}/>
+      <TextArea label="Note" name="note" id="note" rows={2} defaultValue="First" error="Too short" className="custom-area"
+        aria-describedby="hint" inputProps={{className:'area-slot'}} onValueChange={v=>add('note '+v.length)}/>
+      <TextArea label="Locked" disabled value="Fixed"/>
+      <button type="reset">Reset fields</button>
+    </form>
+    <IconButton label="Edit" size="sm" onClick={()=>add('edit')}>+</IconButton>
+    <Fab label="Compose" fixed onClick={()=>add('compose')}>+</Fab>
+    <Fab label="New sketch" extended size="sm">+</Fab>
+    <output id="log">{log.join(',')}</output>
+  </section>
+}
 
 function Fixture() {
   const [list,setList] = useState<typeof items>(firstDisabled)
@@ -75,6 +123,7 @@ function Fixture() {
         popupProps={{className:'test-menu'}} items={items}/>
       <output id="open">{String(open)}</output>
     </div>
+    <Additions/>
   </main>
 }
 

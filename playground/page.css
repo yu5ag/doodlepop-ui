@@ -263,10 +263,11 @@ pre { margin: 0; white-space: pre-wrap; font: 500 .86rem/1.6 ui-monospace, monos
   .pop { display: none; }
 }
 
-.live > :is(.dp-bottom-nav,.dp-side-menu,.dp-search) { max-width: 272px; }
+.live > :is(.dp-bottom-nav,.dp-side-menu,.dp-search,.row-list) { max-width: 272px; }
 .live > .dp-side-menu { max-width: 212px; }
 .live > .dp-stat { width: min(214px,100%); }
 .live:has(.dp-side-menu) { padding-block: 4px; }
+.row-list { width: 100%; padding: 0; overflow: hidden; }
 @media (min-width: 1051px) and (max-width: 1279px) {
   .filters { gap: 8px; }
   .filters button { padding: 8px 13px; font-size: 15px; }

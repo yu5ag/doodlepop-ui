@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Switch, Checkbox, NumberField, BottomNav, SideMenu } from '@doodlepop-ui/react'
+import { Switch, Checkbox, NumberField, BottomNav, SideMenu, DateField, TextArea, ListRow, IconButton, Fab, SegmentedControl, ToastProvider, useToast } from '@doodlepop-ui/react'
 import catalog from '../mcp/catalog.json' with { type: 'json' }
 import registry from '../../dist/site/r/registry.json' with { type: 'json' }
 
@@ -43,6 +43,40 @@ test('navigation shares current, link and disabled semantics', () => {
     assert.match(html, /disabled/)
     assert.equal(html.match(/aria-current/g).length, 1)
   }
+})
+
+test('DateField and TextArea connect the label, input and error', () => {
+  for (const component of [DateField, TextArea]) {
+    const html = renderToStaticMarkup(createElement(component, { label: 'Plan', id: 'plan', error: 'Required', 'aria-describedby': 'hint' }))
+    assert.match(html, /<label for="plan">/)
+    const errorId = /role="alert"[^>]* id="([^"]+)"/.exec(html)[1]
+    assert.match(html, new RegExp('<(input|textarea) [^>]*aria-describedby="hint ' + errorId + '"'))
+    assert.equal(html.match(/id="plan"/g).length, 1)
+  }
+})
+
+test('ListRow picks an element that matches its behavior', () => {
+  const render = props => renderToStaticMarkup(createElement(ListRow, { title: 'Orders', ...props }))
+  assert.match(render({}), /^<div /)
+  assert.match(render({ href: '/orders' }), /^<a href="\/orders"/)
+  assert.match(render({ onClick() {} }), /^<button type="button"/)
+  assert.match(render({ href: '/orders', disabled: true }), /^<button [^>]*disabled=""/)
+  assert.match(render({ selected: true }), /aria-current="true"/)
+})
+
+test('icon controls keep an accessible name', () => {
+  const render = (component, props) => renderToStaticMarkup(createElement(component, props, '+'))
+  assert.match(render(IconButton, { label: 'Add' }), /aria-label="Add"/)
+  assert.match(render(Fab, { label: 'Add' }), /aria-label="Add"/)
+  assert.doesNotMatch(render(Fab, { label: 'Add', extended: true }), /aria-label/)
+  const items = [{ value: 'list', label: 'List', icon: '=' }]
+  assert.match(renderToStaticMarkup(createElement(SegmentedControl, { label: 'View', items, hideLabels: true })), /aria-label="List"/)
+})
+
+test('useToast works during server rendering and needs a provider', () => {
+  const Probe = () => typeof useToast().add
+  assert.equal(renderToStaticMarkup(createElement(ToastProvider, null, createElement(Probe))), 'function')
+  assert.throws(() => renderToStaticMarkup(createElement(Probe)))
 })
 
 test('registry, public types and text pages agree', () => {

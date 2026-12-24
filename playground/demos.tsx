@@ -1,6 +1,8 @@
 import { useState, type CSSProperties, type ComponentType } from 'react'
 import { BookmarkCheck, House, Inbox, Menu, MoreHorizontal, Send, ShoppingBag, User, Users } from 'lucide-react'
 import { BottomNav, Drawer, DropdownMenu, EmptyState, Pagination, PasswordField, SearchField, SideMenu, StatCard } from '@doodlepop-ui/react'
+import { DateField, Fab, IconButton, ListRow, SegmentedControl, TextArea, ToastProvider, useToast } from '@doodlepop-ui/react'
+import { CalendarDays, Columns3, List, Pencil, Share2, Trash2 } from 'lucide-react'
 import { AtSign, Bell, Bold, Bookmark, Check, CircleCheck, Heart, Italic, Plus, Sparkle, Star, Underline, X, Zap } from 'lucide-react'
 import { Accordion, Alert, Avatar, Badge, Button, Card, Checkbox, Dialog, NumberField, Progress, RadioGroup, Select, Slider, Switch, Tabs, TextField, Toggle, Tooltip } from '@doodlepop-ui/react'
 
@@ -113,6 +115,33 @@ function MenuDemo() {
     items={[{value:'Saved',label:'Save',icon:<BookmarkCheck size={20}/>},{value:'Sent',label:'Send',icon:<Send size={20}/>}]} onSelect={setAction}/>
 }
 
+function SaveSketch() {
+  const toast = useToast()
+  const [deleted,setDeleted] = useState(false)
+  function remove() {
+    setDeleted(true)
+    toast.add({title:'Sketch deleted',tone:'pink',icon:<Trash2 size={22}/>,action:{label:'Undo',onClick:()=>setDeleted(false)}})
+  }
+  return <div className="row">
+    <Button tone="mint" onClick={()=>toast.add({title:'Sketch saved!',description:'Find it in your gallery.',icon:<CircleCheck/>})}>Save</Button>
+    <Button tone="paper" disabled={deleted} onClick={remove}>Delete</Button>
+  </div>
+}
+
+const friends = [
+  {name:'Mimi',portrait:'rabbit',tone:'pink',note:'Loved your sticker'},
+  {name:'Pip',portrait:'frog',tone:'lemon',note:'Sent a new sketch'},
+] as const
+
+function Rows() {
+  const [selected,setSelected] = useState('Mimi')
+  return <Card className="row-list">
+    {friends.map(({name,portrait,tone,note})=><ListRow key={name} title={name} description={note} chevron
+      leading={<Avatar name={name} portrait={portrait} tone={tone} size={40}/>}
+      selected={selected===name} onClick={()=>setSelected(name)}/>)}
+  </Card>
+}
+
 export const demos: Record<string, {group:string; paint:string; View:ComponentType}> = {
   button: {group:'Actions',paint:'butter',View:ButtonDemo},
   switch: {group:'Inputs',paint:'purple',View:()=> <Switch label="Sound" defaultChecked hideLabel size="lg" />},
@@ -155,6 +184,20 @@ export const demos: Record<string, {group:string; paint:string; View:ComponentTy
   'password-field': {group:'Inputs',paint:'butter',View:()=> <PasswordField label="Password" autoComplete="off" defaultValue="sticker"/>},
   'stat-card': {group:'Display',paint:'blue',View:()=> <StatCard icon={<Users size={20}/>} label="Members" value="1,248" tone="mint" detail="+16% this month"/>},
   'empty-state': {group:'Feedback',paint:'green',View:()=> <EmptyState title="Your bag is empty" icon={<ShoppingBag size={36}/>}/>},
+  toast: {group:'Feedback',paint:'purple',View:()=> <ToastProvider><SaveSketch/></ToastProvider>},
+  'segmented-control': {group:'Inputs',paint:'orange',View:()=> <SegmentedControl label="View" items={[
+    {value:'list',label:'List',icon:<List size={20}/>},
+    {value:'board',label:'Board',icon:<Columns3 size={20}/>},
+  ]}/>},
+  'list-row': {group:'Display',paint:'rose',View:Rows},
+  'date-field': {group:'Inputs',paint:'green',View:()=> <DateField label="Party date" defaultValue="2027-01-15"/>},
+  'text-area': {group:'Inputs',paint:'butter',View:()=> <TextArea label="Note" placeholder="Write a little note"/>},
+  'icon-button': {group:'Actions',paint:'blue',View:()=> <div className="row">
+    <IconButton label="Edit sketch"><Pencil size={22}/></IconButton>
+    <IconButton label="Share sketch" tone="mint"><Share2 size={22}/></IconButton>
+    <IconButton label="Schedule sketch" tone="paper"><CalendarDays size={22}/></IconButton>
+  </div>},
+  fab: {group:'Actions',paint:'purple',View:()=> <Fab label="New sketch" extended><Plus size={26} strokeWidth={3}/></Fab>},
 }
 
 export function Picnic() {
